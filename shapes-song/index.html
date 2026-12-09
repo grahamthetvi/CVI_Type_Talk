@@ -103,6 +103,15 @@
       transform: scale(1) !important;
     }
 
+    /* Space bar animations play on this layer, so they add to the gentle idle motion instead of replacing it */
+    .shape-fx {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
     /* Stagger delays for natural rhythm */
     .delay-0 { animation-delay: 0s !important; }
     .delay-1 { animation-delay: 0.35s !important; }
@@ -252,6 +261,29 @@
         </div>
       </div>
 
+      <!-- Space Bar Animation Selector -->
+      <div class="bg-zinc-900 p-3 rounded-xl">
+        <div class="text-sm font-bold text-white mb-2">Space Bar Animation</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-fx="turns" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition">
+            Take Turns
+          </button>
+          <button data-fx="spin" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
+            Spin
+          </button>
+          <button data-fx="grow" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
+            Grow
+          </button>
+          <button data-fx="bounce" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
+            Bounce
+          </button>
+          <button data-fx="wiggle" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
+            Wiggle
+          </button>
+        </div>
+        <div class="text-xs text-zinc-400 mt-2">Take Turns goes spin, grow, bounce, wiggle, in the same order every time.</div>
+      </div>
+
       <!-- Shape Size Selector -->
       <div class="bg-zinc-900 p-3 rounded-xl">
         <div class="text-sm font-bold text-white mb-2">Shape Size</div>
@@ -267,7 +299,12 @@
 
       <!-- Step-by-Step Hint -->
       <div class="text-xs text-zinc-400 bg-zinc-900/60 p-3 rounded-xl leading-relaxed">
-        <strong class="text-white">Switch / Step Mode:</strong> Tap anywhere on the black stage or press <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Space</span> / <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">→</span> to advance one shape cue at a time.
+        <strong class="text-white">Keys:</strong>
+        <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Space</span> makes the shapes move.
+        <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Enter</span> goes to the next slide, and
+        <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Backspace</span> goes back one.
+        In Auto Video, <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">P</span> plays and pauses.
+        In Step-by-Step, tapping the black stage also goes to the next slide.
       </div>
     </div>
   </aside>
@@ -293,7 +330,7 @@
 
     <!-- Subtle Step-by-Step Indicator Badge (Only shown in Step-by-Step Mode when UI is visible) -->
     <div id="stepBadge" class="hidden ui-chrome ui-chrome-bottom fixed bottom-24 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-700 text-xs sm:text-sm font-bold text-[#FFD600] pointer-events-none">
-      Step 1 of 14 • Tap screen or press Space for next
+      Step 1 of 14 • Enter: next slide • Space: move shapes
     </div>
   </main>
 
@@ -335,9 +372,14 @@
               ← Back
             </button>
             <button id="nextStepBtn" class="px-6 py-3 rounded-2xl bg-[#FFD600] hover:bg-[#f0c800] text-black font-extrabold text-base sm:text-lg shadow-lg transition active:scale-95">
-              Next Cue →
+              Next Slide →
             </button>
           </div>
+
+          <!-- Space bar animation, as a button for touch screens and mouse switches -->
+          <button id="animateBtn" class="px-4 py-3 rounded-2xl bg-[#1E90FF] hover:bg-[#1a7fe0] text-white font-extrabold text-sm sm:text-base shadow-lg transition active:scale-95" title="Move the shapes (Space)">
+            Move Shapes
+          </button>
         </div>
 
         <!-- Center: Current Scene Label -->
@@ -660,6 +702,8 @@
       captionsEnabled: true,
       motionStyle: 'cvi', // 'cvi' | 'lively' | 'still'
       shapeSize: 'xl', // 'xl' | 'standard'
+      spaceFx: 'turns', // 'turns' | 'spin' | 'grow' | 'bounce' | 'wiggle'
+      fxTurn: 0,
       inactivityTimer: null
     };
 
@@ -691,6 +735,7 @@
     const prevStepBtn = document.getElementById('prevStepBtn');
     const nextStepBtn = document.getElementById('nextStepBtn');
     const stepBadge = document.getElementById('stepBadge');
+    const animateBtn = document.getElementById('animateBtn');
 
     // Settings Panel Elements
     const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
@@ -786,7 +831,7 @@
 
       // Update scene indicator
       sceneNameDisplay.textContent = cue.sceneLabel;
-      stepBadge.textContent = `Step ${cueIndex + 1} of ${TIMELINE_CUES.length} • Tap screen or press Space for next`;
+      stepBadge.textContent = `Step ${cueIndex + 1} of ${TIMELINE_CUES.length} • Enter: next slide • Space: move shapes`;
 
       // Update optional top title ("Shapes!" on Intro)
       if (cue.title) {
@@ -806,7 +851,9 @@
         return `
           <div class="shape-wrapper" style="${wrapperStyle}">
             <div class="shape-inner ${rockClass} ${delayClass}">
-              ${createShapeSVG(shape.type, shape.color, isSingle, state.shapeSize)}
+              <div class="shape-fx">
+                ${createShapeSVG(shape.type, shape.color, isSingle, state.shapeSize)}
+              </div>
             </div>
           </div>
         `;
@@ -1093,46 +1140,173 @@
       }
     });
 
-    // Keyboard & Assistive Switch Support (Spacebar, Enter, Right/Left Arrows)
+    /**
+     * Space bar animations. Each plays once on every shape on screen.
+     */
+    const SHAPE_FX = {
+      spin: {
+        keyframes: [
+          { transform: 'rotate(0deg)' },
+          { transform: 'rotate(360deg)' }
+        ],
+        options: { duration: 1200, easing: 'ease-in-out' }
+      },
+      // One shape grows a lot. Shapes in a row grow less so they never overlap each other.
+      grow: {
+        keyframes: (count) => {
+          const big = count > 1 ? 1.2 : 1.45;
+          return [
+            { transform: 'scale(1)' },
+            { transform: `scale(${big})`, offset: 0.4 },
+            { transform: `scale(${big})`, offset: 0.6 },
+            { transform: 'scale(1)' }
+          ];
+        },
+        options: { duration: 1600, easing: 'ease-in-out' }
+      },
+      bounce: {
+        keyframes: [
+          { transform: 'translateY(0)' },
+          { transform: 'translateY(-70px)', offset: 0.25 },
+          { transform: 'translateY(0)', offset: 0.5 },
+          { transform: 'translateY(-40px)', offset: 0.7 },
+          { transform: 'translateY(0)' }
+        ],
+        options: { duration: 1200, easing: 'ease-in-out' }
+      },
+      wiggle: {
+        keyframes: [
+          { transform: 'rotate(0deg)' },
+          { transform: 'rotate(-14deg)' },
+          { transform: 'rotate(14deg)' },
+          { transform: 'rotate(-14deg)' },
+          { transform: 'rotate(14deg)' },
+          { transform: 'rotate(0deg)' }
+        ],
+        options: { duration: 1200, easing: 'ease-in-out' }
+      }
+    };
+    const FX_TURN_ORDER = ['spin', 'grow', 'bounce', 'wiggle'];
+
+    function animateShapes() {
+      let name = state.spaceFx;
+      if (name === 'turns') {
+        name = FX_TURN_ORDER[state.fxTurn % FX_TURN_ORDER.length];
+        state.fxTurn++;
+      }
+      const fx = SHAPE_FX[name];
+      const shapes = shapesContainer.querySelectorAll('.shape-fx');
+      const keyframes = typeof fx.keyframes === 'function' ? fx.keyframes(shapes.length) : fx.keyframes;
+      shapes.forEach((el) => {
+        el.getAnimations().forEach((a) => a.cancel());
+        el.animate(keyframes, fx.options);
+      });
+    }
+
+    /**
+     * Next / previous slide. Auto Video jumps the song to that slide; Step-by-Step loops back to the start after the last slide.
+     */
+    function seekTo(t) {
+      state.currentTime = Math.max(0, Math.min(state.duration, t));
+      if (state.hasAudio) songMedia.currentTime = state.currentTime;
+      timelineSlider.value = state.currentTime;
+      currentTimeText.textContent = formatTime(state.currentTime);
+      renderCue(getCueIndexForTime(state.currentTime));
+    }
+
+    function nextSlide() {
+      if (state.mode === 'step') {
+        if (state.stepIndex < TIMELINE_CUES.length - 1) {
+          advanceStep(1);
+        } else {
+          state.stepIndex = 0;
+          renderCue(0, true);
+        }
+      } else {
+        const next = getCueIndexForTime(state.currentTime) + 1;
+        if (next < TIMELINE_CUES.length) seekTo(TIMELINE_CUES[next].start);
+      }
+    }
+
+    function previousSlide() {
+      if (state.mode === 'step') {
+        advanceStep(-1);
+      } else {
+        const prev = Math.max(0, getCueIndexForTime(state.currentTime) - 1);
+        seekTo(TIMELINE_CUES[prev].start);
+      }
+    }
+
+    animateBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      animateShapes();
+    });
+
+    // A button clicked with the mouse should not keep focus, so Space and Enter go back to moving shapes and changing slides.
+    // Buttons reached with Tab still work with Space and Enter as usual.
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (btn && e.detail > 0) btn.blur();
+    }, true); // capture: many buttons stop the click from bubbling
+
+    // Keyboard & Assistive Switch Support
+    // Space: move the shapes. Enter: next slide. Backspace: previous slide. P: play / pause (Auto Video).
     document.addEventListener('keydown', (e) => {
-      // Avoid triggering if user is interacting with a range slider directly
-      if (document.activeElement === timelineSlider && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      // Let a focused button or the timeline slider use its own keys
+      const focused = document.activeElement;
+      if (focused && focused !== document.body && focused.matches('button, input, label, select, textarea')) {
+        if (e.key === ' ' || e.key === 'Enter') return;
+        if (focused === timelineSlider && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+      }
+      if (e.repeat && (e.key === ' ' || e.key === 'Enter')) {
+        e.preventDefault();
         return;
       }
 
-      if (state.mode === 'step') {
-        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+      if (e.key === ' ') {
+        e.preventDefault();
+        animateShapes();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        previousSlide();
+      } else if (state.mode === 'step') {
+        if (e.key === 'ArrowRight') {
           e.preventDefault();
-          if (state.stepIndex < TIMELINE_CUES.length - 1) {
-            advanceStep(1);
-          } else {
-            state.stepIndex = 0;
-            renderCue(0, true);
-          }
+          nextSlide();
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          advanceStep(-1);
+          previousSlide();
         }
       } else {
-        if (e.key === ' ') {
+        if (e.key === 'p' || e.key === 'P') {
           e.preventDefault();
           state.isPlaying ? pausePlayback() : startPlayback();
         } else if (e.key === 'ArrowRight') {
           e.preventDefault();
-          state.currentTime = Math.min(state.duration, state.currentTime + 2);
-          if (state.hasAudio) songMedia.currentTime = state.currentTime;
-          timelineSlider.value = state.currentTime;
-          currentTimeText.textContent = formatTime(state.currentTime);
-          renderCue(getCueIndexForTime(state.currentTime));
+          seekTo(state.currentTime + 2);
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
-          state.currentTime = Math.max(0, state.currentTime - 2);
-          if (state.hasAudio) songMedia.currentTime = state.currentTime;
-          timelineSlider.value = state.currentTime;
-          currentTimeText.textContent = formatTime(state.currentTime);
-          renderCue(getCueIndexForTime(state.currentTime));
+          seekTo(state.currentTime - 2);
         }
       }
+    });
+
+    // Space Bar Animation Options
+    const fxOptBtns = document.querySelectorAll('.fx-opt-btn');
+    fxOptBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.spaceFx = btn.getAttribute('data-fx');
+        state.fxTurn = 0;
+        fxOptBtns.forEach((b) => {
+          b.className = b === btn
+            ? 'fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition'
+            : 'fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition';
+        });
+        animateShapes();
+      });
     });
 
     /**
