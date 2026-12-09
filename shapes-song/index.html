@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shapes! Moving Song Presentation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Pure black CVI-friendly base */
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      color: #FFFFFF;
+      font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Bubble letters, as in CVI Type Talk: white bold Arial with a solid red outline.
+       The outline is a ring of text-shadows that JS sizes to each line of text. */
+    .bubble-text {
+      font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+      font-weight: bold;
+      color: #FFFFFF;
+      letter-spacing: 0.04em;
+    }
+
+    /* CVI Purposeful Motion Animations */
+    @keyframes cviPulse {
+      0%, 100% {
+        transform: scale(1) translateY(0px);
+      }
+      50% {
+        transform: scale(1.075) translateY(-6px);
+      }
+    }
+
+    @keyframes cviRock {
+      0%, 100% {
+        transform: scale(1) rotate(-3.5deg);
+      }
+      50% {
+        transform: scale(1.07) rotate(3.5deg);
+      }
+    }
+
+    @keyframes livelyDance {
+      0%, 100% {
+        transform: translateY(0px) scale(1) rotate(0deg);
+      }
+      25% {
+        transform: translateY(-20px) scale(1.08) rotate(-5deg);
+      }
+      50% {
+        transform: translateY(0px) scale(0.96) rotate(0deg);
+      }
+      75% {
+        transform: translateY(-16px) scale(1.08) rotate(5deg);
+      }
+    }
+
+    @keyframes entrancePop {
+      0% {
+        opacity: 0;
+        transform: scale(0.65);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .shape-wrapper {
+      animation: entrancePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+    }
+
+    /* Motion classes controlled by JS settings */
+    .motion-cvi .shape-inner {
+      animation: cviPulse 2.4s ease-in-out infinite;
+    }
+    .motion-cvi .shape-inner.rock {
+      animation: cviRock 2.6s ease-in-out infinite;
+    }
+
+    .motion-lively .shape-inner {
+      animation: livelyDance 1.2s ease-in-out infinite;
+    }
+
+    .motion-still .shape-inner {
+      animation: none !important;
+      transform: scale(1) !important;
+    }
+
+    /* Stagger delays for natural rhythm */
+    .delay-0 { animation-delay: 0s !important; }
+    .delay-1 { animation-delay: 0.35s !important; }
+    .delay-2 { animation-delay: 0.7s !important; }
+
+    /* Custom high-contrast range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #27272A;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFD600;
+      border: 3px solid #000000;
+      margin-top: -7px;
+      box-shadow: 0 0 0 2px #FFFFFF;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #27272A;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFD600;
+      border: 3px solid #000000;
+      box-shadow: 0 0 0 2px #FFFFFF;
+    }
+
+    /* Auto-hide UI transition */
+    .ui-chrome {
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .ui-hidden .ui-chrome-top {
+      opacity: 0;
+      transform: translateY(-20px);
+      pointer-events: none;
+    }
+    .ui-hidden .ui-chrome-bottom {
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-black text-white flex flex-col justify-between h-screen w-screen overflow-hidden">
+
+  <!-- The song plays by default. Keep Circles_Squares_and_You.mp3 in the same folder as this file.
+       "Load Song" still swaps in any other audio or video file. -->
+  <audio id="songMedia" preload="auto" src="Circles_Squares_and_You.mp3"></audio>
+
+  <!-- Top Minimal Header Bar (Auto-hides during playback) -->
+  <header class="ui-chrome ui-chrome-top fixed top-0 left-0 right-0 z-30 flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6 bg-gradient-to-b from-black/95 via-black/80 to-transparent">
+    <!-- Brand / Title Badge -->
+    <div class="flex items-center gap-3">
+      <span class="inline-block w-4 h-4 rounded-full bg-[#FF2A2A]"></span>
+      <span class="inline-block w-4 h-4 rounded-sm bg-[#FFD600]"></span>
+      <span class="inline-block w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-b-[15px] border-b-[#FF7A00]"></span>
+      <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Shapes! Moving Song</h1>
+    </div>
+
+    <!-- Mode Switcher & Settings Trigger -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Mode Toggle Pill -->
+      <div class="flex items-center bg-zinc-900 border border-zinc-700 rounded-full p-1" role="group" aria-label="Presentation Mode">
+        <button id="modeAutoBtn" class="px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition bg-[#FFD600] text-black">
+          Auto Video
+        </button>
+        <button id="modeStepBtn" class="px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition text-zinc-300 hover:text-white">
+          Step-by-Step
+        </button>
+      </div>
+
+      <!-- Load Audio File Button -->
+      <label for="audioFileInput" class="cursor-pointer flex items-center gap-2 px-3 py-2 sm:px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs sm:text-sm font-bold text-white transition" title="Load your local song audio or video file">
+        <svg class="w-4 h-4 text-[#4CE666]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+        </svg>
+        <span id="audioLabelText" class="max-w-[110px] sm:max-w-[160px] truncate">Load Song</span>
+        <input id="audioFileInput" type="file" accept="audio/*,video/*" class="hidden" />
+      </label>
+
+      <!-- Accessibility Settings Button -->
+      <button id="toggleSettingsBtn" class="flex items-center gap-1.5 px-3 py-2 sm:px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs sm:text-sm font-bold text-white transition" aria-expanded="false" aria-controls="a11yPanel">
+        <svg class="w-4 h-4 text-[#1E90FF]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="hidden sm:inline">Options</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Collapsible Accessibility Options Drawer -->
+  <aside id="a11yPanel" class="hidden fixed top-16 right-4 sm:right-6 z-40 w-[90vw] max-w-sm bg-zinc-950 border-2 border-zinc-700 rounded-2xl p-5 shadow-2xl">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-extrabold text-white">CVI & Classroom Options</h2>
+      <button id="closeSettingsBtn" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300" aria-label="Close options">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <!-- Captions Toggle -->
+      <div class="flex items-center justify-between bg-zinc-900 p-3 rounded-xl">
+        <div>
+          <div class="text-sm font-bold text-white">Lyric Captions</div>
+          <div class="text-xs text-zinc-400">Turn off for zero text clutter</div>
+        </div>
+        <button id="toggleCaptionsBtn" class="px-4 py-2 rounded-xl font-bold text-sm bg-[#4CE666] text-black transition">
+          ON
+        </button>
+      </div>
+
+      <!-- Motion Style Selector -->
+      <div class="bg-zinc-900 p-3 rounded-xl">
+        <div class="text-sm font-bold text-white mb-2">Motion Style</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-motion="cvi" class="motion-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition">
+            Gentle Pulse
+          </button>
+          <button data-motion="lively" class="motion-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
+            Lively Dance
+          </button>
+          <button data-motion="still" class="motion-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
+            Still (None)
+          </button>
+        </div>
+      </div>
+
+      <!-- Shape Size Selector -->
+      <div class="bg-zinc-900 p-3 rounded-xl">
+        <div class="text-sm font-bold text-white mb-2">Shape Size</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-size="xl" class="size-opt-btn py-2 px-3 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition">
+            Extra Large (CVI)
+          </button>
+          <button data-size="standard" class="size-opt-btn py-2 px-3 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
+            Standard
+          </button>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Hint -->
+      <div class="text-xs text-zinc-400 bg-zinc-900/60 p-3 rounded-xl leading-relaxed">
+        <strong class="text-white">Switch / Step Mode:</strong> Tap anywhere on the black stage or press <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Space</span> / <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">→</span> to advance one shape cue at a time.
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Pure Black Stage -->
+  <main id="stageArea" class="relative flex-1 w-full h-full flex flex-col items-center justify-center px-4 sm:px-10 bg-black cursor-pointer overflow-hidden motion-cvi">
+
+    <!-- Optional Scene Title ("Shapes!" on Intro) -->
+    <div id="sceneHeader" class="mb-4 sm:mb-8 text-center transition-all duration-300"></div>
+
+    <!-- Active Shapes Container -->
+    <div id="shapesContainer" class="flex flex-wrap items-center justify-center gap-6 sm:gap-12 md:gap-16 w-full max-w-6xl transition-all duration-300">
+      <!-- Dynamic crisp SVG shapes injected here -->
+    </div>
+
+    <!-- High-Contrast Lyric Caption Area -->
+    <div id="captionContainer" class="mt-6 sm:mt-10 text-center max-w-4xl px-4 transition-opacity duration-300">
+      <p id="mainCaption" class="bubble-text text-3xl sm:text-5xl md:text-6xl leading-tight">
+        Let us find some shapes today.
+      </p>
+      <p id="subCaption" class="bubble-text mt-3 sm:mt-5 text-2xl sm:text-4xl leading-tight hidden"></p>
+    </div>
+
+    <!-- Subtle Step-by-Step Indicator Badge (Only shown in Step-by-Step Mode when UI is visible) -->
+    <div id="stepBadge" class="hidden ui-chrome ui-chrome-bottom fixed bottom-24 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-700 text-xs sm:text-sm font-bold text-[#FFD600] pointer-events-none">
+      Step 1 of 14 • Tap screen or press Space for next
+    </div>
+  </main>
+
+  <!-- Bottom Playback Control Bar (Auto-hides during playback) -->
+  <footer class="ui-chrome ui-chrome-bottom fixed bottom-0 left-0 right-0 z-30 px-4 py-3 sm:px-8 sm:py-4 bg-gradient-to-t from-black/95 via-black/85 to-transparent">
+    <div class="max-w-5xl mx-auto flex flex-col gap-2.5">
+
+      <!-- Timeline Scrubber Row (Shown in Auto Video Mode) -->
+      <div id="timelineRow" class="flex items-center gap-3 sm:gap-4">
+        <span id="currentTimeText" class="text-xs sm:text-sm font-mono font-bold text-zinc-200 w-11 text-right">0:00</span>
+        <input id="timelineSlider" type="range" min="0" max="59" step="0.1" value="0" class="flex-1" aria-label="Song Timeline Scrubber" />
+        <span id="durationText" class="text-xs sm:text-sm font-mono font-bold text-zinc-400 w-11">0:59</span>
+      </div>
+
+      <!-- Buttons Row -->
+      <div class="flex items-center justify-between gap-2">
+        <!-- Left: Restart & Play/Pause (or Prev/Next in Step Mode) -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="restartBtn" class="p-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white transition active:scale-95" title="Restart (0:00)" aria-label="Restart">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+
+          <!-- Auto Mode Play/Pause Button -->
+          <button id="playPauseBtn" class="flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-[#4CE666] hover:bg-[#3cd656] text-black font-extrabold text-base sm:text-lg shadow-lg transition active:scale-95">
+            <svg id="playIcon" class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <svg id="pauseIcon" class="w-6 h-6 fill-current hidden" viewBox="0 0 24 24">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+            </svg>
+            <span id="playPauseText">Play</span>
+          </button>
+
+          <!-- Step-by-Step Prev/Next Controls (Hidden in Auto Mode) -->
+          <div id="stepControls" class="hidden flex items-center gap-2">
+            <button id="prevStepBtn" class="px-4 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm sm:text-base transition active:scale-95">
+              ← Back
+            </button>
+            <button id="nextStepBtn" class="px-6 py-3 rounded-2xl bg-[#FFD600] hover:bg-[#f0c800] text-black font-extrabold text-base sm:text-lg shadow-lg transition active:scale-95">
+              Next Cue →
+            </button>
+          </div>
+        </div>
+
+        <!-- Center: Current Scene Label -->
+        <div id="sceneNameDisplay" class="hidden md:block text-sm font-bold text-zinc-400">
+          Scene 1: Intro
+        </div>
+
+        <!-- Right: Fullscreen Toggle -->
+        <button id="fullscreenBtn" class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs sm:text-sm transition active:scale-95" title="Toggle Fullscreen">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+          <span class="hidden sm:inline">Fullscreen</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toastMsg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-zinc-900 border border-zinc-600 text-white text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+    Song loaded!
+  </div>
+
+  <script>
+    /**
+     * Color Palette matching "Shapes! A Super Simple Shapes Book"
+     */
+    const COLORS = {
+      red: '#FF2A2A',
+      yellow: '#FFD600',
+      blue: '#1E90FF',
+      orange: '#FF7A00',
+      green: '#4CE666',
+      pink: '#FF66B3'
+    };
+
+    /**
+     * Exact 59-Second Synchronized Cues
+     * Each entry defines a distinct visual state matching the song's lyrics and book aesthetics.
+     */
+    const TIMELINE_CUES = [
+      // 1. 0:00 – 0:08 | Intro
+      {
+        start: 0.0,
+        end: 8.0,
+        sceneLabel: 'Scene 1: Intro',
+        title: 'Shapes!',
+        caption: 'Let us find some shapes today.',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'circle', color: COLORS.red, delay: 0 },
+          { type: 'square', color: COLORS.yellow, delay: 1 },
+          { type: 'triangle', color: COLORS.orange, delay: 2 }
+        ]
+      },
+      // 2. 0:08 – 0:15 | Circles (Sequential entrance on lyric cues)
+      {
+        start: 8.0,
+        end: 10.0,
+        sceneLabel: 'Scene 2: Circles',
+        title: '',
+        caption: 'Red circle,',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'circle', color: COLORS.red, delay: 0 }
+        ]
+      },
+      {
+        start: 10.0,
+        end: 12.0,
+        sceneLabel: 'Scene 2: Circles',
+        title: '',
+        caption: 'Red circle, yellow circle,',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'circle', color: COLORS.red, delay: 0, noPop: true },
+          { type: 'circle', color: COLORS.yellow, delay: 1 }
+        ]
+      },
+      {
+        start: 12.0,
+        end: 15.0,
+        sceneLabel: 'Scene 2: Circles',
+        title: '',
+        caption: 'Red circle, yellow circle, blue circle too.',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'circle', color: COLORS.red, delay: 0, noPop: true },
+          { type: 'circle', color: COLORS.yellow, delay: 1, noPop: true },
+          { type: 'circle', color: COLORS.blue, delay: 2 }
+        ]
+      },
+      // 3. 0:15 – 0:21 | Together
+      {
+        start: 15.0,
+        end: 21.0,
+        sceneLabel: 'Scene 3: Together',
+        title: '',
+        caption: 'Shapes are for me and for you.',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'circle', color: COLORS.red, delay: 0, rock: true, noPop: true },
+          { type: 'circle', color: COLORS.yellow, delay: 1, rock: true, noPop: true },
+          { type: 'circle', color: COLORS.blue, delay: 2, rock: true, noPop: true }
+        ]
+      },
+      // 4. 0:21 – 0:28 | Chorus 1 (Book shapes one at a time in bold focus)
+      {
+        start: 21.0,
+        end: 23.5,
+        sceneLabel: 'Scene 4: Chorus 1 (Rectangle)',
+        title: '',
+        caption: 'Shapes are everything, shapes are so fun!',
+        subCaption: '',
+        layout: 'single',
+        shapes: [
+          { type: 'rectangle', color: COLORS.green, delay: 0 }
+        ]
+      },
+      {
+        start: 23.5,
+        end: 26.0,
+        sceneLabel: 'Scene 4: Chorus 1 (Star)',
+        title: '',
+        caption: 'Shapes are everything, shapes are so fun!',
+        subCaption: '',
+        layout: 'single',
+        shapes: [
+          { type: 'star', color: COLORS.yellow, delay: 0 }
+        ]
+      },
+      {
+        start: 26.0,
+        end: 28.0,
+        sceneLabel: 'Scene 4: Chorus 1 (Heart)',
+        title: '',
+        caption: 'Shapes are everything, shapes are so fun!',
+        subCaption: '',
+        layout: 'single',
+        shapes: [
+          { type: 'heart', color: COLORS.pink, delay: 0 }
+        ]
+      },
+      // 5. 0:28 – 0:34 | Squares (Sequential entrance on lyric cues)
+      {
+        start: 28.0,
+        end: 30.0,
+        sceneLabel: 'Scene 5: Squares',
+        title: '',
+        caption: 'Red square,',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'square', color: COLORS.red, delay: 0 }
+        ]
+      },
+      {
+        start: 30.0,
+        end: 32.0,
+        sceneLabel: 'Scene 5: Squares',
+        title: '',
+        caption: 'Red square, yellow square,',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'square', color: COLORS.red, delay: 0, noPop: true },
+          { type: 'square', color: COLORS.yellow, delay: 1 }
+        ]
+      },
+      {
+        start: 32.0,
+        end: 34.0,
+        sceneLabel: 'Scene 5: Squares',
+        title: '',
+        caption: 'Red square, yellow square, blue square look.',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'square', color: COLORS.red, delay: 0, noPop: true },
+          { type: 'square', color: COLORS.yellow, delay: 1, noPop: true },
+          { type: 'square', color: COLORS.blue, delay: 2 }
+        ]
+      },
+      // 6. 0:34 – 0:41 | Triangles
+      {
+        start: 34.0,
+        end: 37.0,
+        sceneLabel: 'Scene 6: Triangles',
+        title: '',
+        caption: 'Triangle,',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'triangle', color: COLORS.orange, delay: 0, rock: true }
+        ]
+      },
+      {
+        start: 37.0,
+        end: 41.0,
+        sceneLabel: 'Scene 6: Triangles',
+        title: '',
+        caption: 'Triangle, triangle in your book.',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'triangle', color: COLORS.orange, delay: 0, rock: true, noPop: true },
+          { type: 'triangle', color: COLORS.orange, delay: 1, rock: true }
+        ]
+      },
+      // 7. 0:41 – 0:49 | Chorus 2 (Rhythmic single-shape spotlight every ~1.3s)
+      {
+        start: 41.0,
+        end: 42.33,
+        sceneLabel: 'Scene 7: Chorus 2',
+        title: '',
+        caption: 'Shapes are everything, shapes are so fun!',
+        subCaption: '',
+        layout: 'single',
+        shapes: [{ type: 'circle', color: COLORS.red, delay: 0 }]
+      },
+      {
+        start: 42.33,
+        end: 43.66,
+        sceneLabel: 'Scene 7: Chorus 2',
+        title: '',
+        caption: 'Shapes are everything, shapes are so fun!',
+        subCaption: '',
+        layout: 'single',
+        shapes: [{ type: 'square', color: COLORS.yellow, delay: 0 }]
+      },
+      {
+        start: 43.66,
+        end: 45.0,
+        sceneLabel: 'Scene 7: Chorus 2',
+        title: '',
+        caption: 'Shapes are everything, shapes are so fun!',
+        subCaption: '',
+        layout: 'single',
+        shapes: [{ type: 'triangle', color: COLORS.orange, delay: 0 }]
+      },
+      {
+        start: 45.0,
+        end: 46.33,
+        sceneLabel: 'Scene 7: Chorus 2',
+        title: '',
+        caption: 'Shapes are everything, shapes are so fun!',
+        subCaption: '',
+        layout: 'single',
+        shapes: [{ type: 'rectangle', color: COLORS.green, delay: 0 }]
+      },
+      {
+        start: 46.33,
+        end: 47.66,
+        sceneLabel: 'Scene 7: Chorus 2',
+        title: '',
+        caption: 'Shapes are everything, shapes are so fun!',
+        subCaption: '',
+        layout: 'single',
+        shapes: [{ type: 'star', color: COLORS.yellow, delay: 0 }]
+      },
+      {
+        start: 47.66,
+        end: 49.0,
+        sceneLabel: 'Scene 7: Chorus 2',
+        title: '',
+        caption: 'Shapes are everything, shapes are so fun!',
+        subCaption: '',
+        layout: 'single',
+        shapes: [{ type: 'heart', color: COLORS.pink, delay: 0 }]
+      },
+      // 8. 0:49 – 0:54 | Instrumental Bridge
+      {
+        start: 49.0,
+        end: 54.0,
+        sceneLabel: 'Scene 8: Instrumental Bridge',
+        title: '',
+        caption: '♪ ♪ ♪',
+        subCaption: '',
+        layout: 'row',
+        shapes: [
+          { type: 'circle', color: COLORS.red, delay: 0, rock: true },
+          { type: 'square', color: COLORS.yellow, delay: 1, rock: true },
+          { type: 'triangle', color: COLORS.orange, delay: 2, rock: true }
+        ]
+      },
+      // 9. 0:54 – 0:59 | Ending
+      {
+        start: 54.0,
+        end: 59.0,
+        sceneLabel: 'Scene 9: Ending',
+        title: '',
+        caption: 'Shapes are for you.',
+        subCaption: 'Can you find shapes at home?',
+        layout: 'row',
+        shapes: [
+          { type: 'star', color: COLORS.yellow, delay: 0 },
+          { type: 'heart', color: COLORS.pink, delay: 1 },
+          { type: 'oval', color: COLORS.pink, delay: 2 }
+        ]
+      }
+    ];
+
+    /**
+     * Application State
+     */
+    const state = {
+      mode: 'auto', // 'auto' | 'step'
+      isPlaying: false,
+      currentTime: 0,
+      duration: 59.0,
+      hasAudio: false,
+      lastFrameTime: null,
+      activeCueIndex: -1,
+      stepIndex: 0,
+      captionsEnabled: true,
+      motionStyle: 'cvi', // 'cvi' | 'lively' | 'still'
+      shapeSize: 'xl', // 'xl' | 'standard'
+      inactivityTimer: null
+    };
+
+    // DOM Elements
+    const songMedia = document.getElementById('songMedia');
+    const audioFileInput = document.getElementById('audioFileInput');
+    const audioLabelText = document.getElementById('audioLabelText');
+    const stageArea = document.getElementById('stageArea');
+    const sceneHeader = document.getElementById('sceneHeader');
+    const shapesContainer = document.getElementById('shapesContainer');
+    const captionContainer = document.getElementById('captionContainer');
+    const mainCaption = document.getElementById('mainCaption');
+    const subCaption = document.getElementById('subCaption');
+    const timelineSlider = document.getElementById('timelineSlider');
+    const currentTimeText = document.getElementById('currentTimeText');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const playPauseText = document.getElementById('playPauseText');
+    const restartBtn = document.getElementById('restartBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const sceneNameDisplay = document.getElementById('sceneNameDisplay');
+
+    // Mode & Step Controls
+    const modeAutoBtn = document.getElementById('modeAutoBtn');
+    const modeStepBtn = document.getElementById('modeStepBtn');
+    const timelineRow = document.getElementById('timelineRow');
+    const stepControls = document.getElementById('stepControls');
+    const prevStepBtn = document.getElementById('prevStepBtn');
+    const nextStepBtn = document.getElementById('nextStepBtn');
+    const stepBadge = document.getElementById('stepBadge');
+
+    // Settings Panel Elements
+    const toggleSettingsBtn = document.getElementById('toggleSettingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const a11yPanel = document.getElementById('a11yPanel');
+    const toggleCaptionsBtn = document.getElementById('toggleCaptionsBtn');
+    const motionOptBtns = document.querySelectorAll('.motion-opt-btn');
+    const sizeOptBtns = document.querySelectorAll('.size-opt-btn');
+    const toastMsg = document.getElementById('toastMsg');
+
+    /**
+     * Generates high-contrast crisp SVG markup matching "Shapes! A Super Simple Shapes Book"
+     */
+    function createShapeSVG(type, color, isSingle, sizeMode) {
+      // Responsive dimensions tailored for CVI visibility
+      let dimClass = '';
+      if (sizeMode === 'xl') {
+        dimClass = isSingle
+          ? 'w-56 h-56 sm:w-72 sm:h-72 md:w-80 md:h-80'
+          : 'w-32 h-32 sm:w-44 sm:h-44 md:w-56 md:h-56';
+      } else {
+        dimClass = isSingle
+          ? 'w-40 h-40 sm:w-52 sm:h-52 md:w-60 md:h-60'
+          : 'w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40';
+      }
+
+      switch (type) {
+        case 'circle':
+          return `
+            <svg viewBox="0 0 200 200" class="${dimClass} overflow-visible" aria-label="Circle">
+              <circle cx="100" cy="100" r="92" fill="${color}" />
+            </svg>`;
+
+        case 'square':
+          return `
+            <svg viewBox="0 0 200 200" class="${dimClass} overflow-visible" aria-label="Square">
+              <rect x="12" y="12" width="176" height="176" rx="4" fill="${color}" />
+            </svg>`;
+
+        case 'triangle':
+          return `
+            <svg viewBox="0 0 200 200" class="${dimClass} overflow-visible" aria-label="Triangle">
+              <polygon points="100,12 190,184 10,184" fill="${color}" stroke="${color}" stroke-width="4" stroke-linejoin="round" />
+            </svg>`;
+
+        case 'rectangle': {
+          const rectDim = sizeMode === 'xl'
+            ? (isSingle ? 'w-72 h-44 sm:w-96 sm:h-60 md:w-[28rem] md:h-64' : 'w-40 h-24 sm:w-56 sm:h-36')
+            : (isSingle ? 'w-56 h-36 sm:w-72 sm:h-44' : 'w-32 h-20 sm:w-44 sm:h-28');
+          return `
+            <svg viewBox="0 0 300 180" class="${rectDim} overflow-visible" aria-label="Rectangle">
+              <rect x="10" y="10" width="280" height="160" rx="4" fill="${color}" />
+            </svg>`;
+        }
+
+        case 'oval': {
+          const ovalDim = sizeMode === 'xl'
+            ? (isSingle ? 'w-72 h-48 sm:w-96 sm:h-64' : 'w-36 h-24 sm:w-48 sm:h-32 md:w-60 md:h-40')
+            : (isSingle ? 'w-56 h-36 sm:w-72 sm:h-48' : 'w-28 h-20 sm:w-36 sm:h-24 md:w-44 md:h-28');
+          return `
+            <svg viewBox="0 0 280 180" class="${ovalDim} overflow-visible" aria-label="Oval">
+              <ellipse cx="140" cy="90" rx="132" ry="82" fill="${color}" />
+            </svg>`;
+        }
+
+        case 'star':
+          return `
+            <svg viewBox="0 0 200 200" class="${dimClass} overflow-visible" aria-label="Star">
+              <polygon points="100,8 127,69 194,76 144,121 158,187 100,153 42,187 56,121 6,76 73,69" fill="${color}" stroke="${color}" stroke-width="3" stroke-linejoin="round" />
+            </svg>`;
+
+        case 'heart':
+          return `
+            <svg viewBox="0 0 200 200" class="${dimClass} overflow-visible" aria-label="Heart">
+              <path d="M100 182 C100 182 14 126 14 66 C14 36 38 16 64 16 C82 16 95 26 100 38 C105 26 118 16 136 16 C162 16 186 36 186 66 C186 126 100 182 100 182 Z" fill="${color}" />
+            </svg>`;
+
+        default:
+          return '';
+      }
+    }
+
+    /**
+     * Renders a specific cue onto the pure black stage
+     */
+    function renderCue(cueIndex, forceRerender = false) {
+      if (cueIndex < 0) cueIndex = 0;
+      if (cueIndex >= TIMELINE_CUES.length) cueIndex = TIMELINE_CUES.length - 1;
+
+      if (!forceRerender && state.activeCueIndex === cueIndex) return;
+      state.activeCueIndex = cueIndex;
+      const cue = TIMELINE_CUES[cueIndex];
+
+      // Update scene indicator
+      sceneNameDisplay.textContent = cue.sceneLabel;
+      stepBadge.textContent = `Step ${cueIndex + 1} of ${TIMELINE_CUES.length} • Tap screen or press Space for next`;
+
+      // Update optional top title ("Shapes!" on Intro)
+      if (cue.title) {
+        sceneHeader.innerHTML = `<h2 class="bubble-text text-6xl sm:text-8xl md:text-9xl">${cue.title}</h2>`;
+        sceneHeader.classList.remove('hidden');
+      } else {
+        sceneHeader.innerHTML = '';
+        sceneHeader.classList.add('hidden');
+      }
+
+      // Render Shapes
+      const isSingle = cue.shapes.length === 1;
+      shapesContainer.innerHTML = cue.shapes.map((shape) => {
+        const wrapperStyle = shape.noPop ? 'animation: none; opacity: 1;' : '';
+        const rockClass = shape.rock ? 'rock' : '';
+        const delayClass = `delay-${shape.delay || 0}`;
+        return `
+          <div class="shape-wrapper" style="${wrapperStyle}">
+            <div class="shape-inner ${rockClass} ${delayClass}">
+              ${createShapeSVG(shape.type, shape.color, isSingle, state.shapeSize)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Update Captions
+      mainCaption.textContent = cue.caption;
+      if (cue.subCaption) {
+        subCaption.textContent = cue.subCaption;
+        subCaption.classList.remove('hidden');
+      } else {
+        subCaption.textContent = '';
+        subCaption.classList.add('hidden');
+      }
+
+      applyBubbleOutlines();
+    }
+
+    /**
+     * Red bubble outline, built the same way CVI Type Talk builds it:
+     * a square of 1px text-shadows all the way around each letter.
+     */
+    const BUBBLE_COLOR = '#FF0000';
+
+    function bubbleTextShadow(size, color) {
+      const shadows = [];
+      for (let x = -size; x <= size; x++) {
+        for (let y = -size; y <= size; y++) {
+          if (x !== 0 || y !== 0) shadows.push(`${x}px ${y}px 0 ${color}`);
+        }
+      }
+      return shadows.join(', ');
+    }
+
+    // CVI Type Talk uses a 4px outline on 60px letters, so scale to about 7% of the letter size.
+    function applyBubbleOutlines() {
+      document.querySelectorAll('.bubble-text').forEach((el) => {
+        const fontPx = parseFloat(getComputedStyle(el).fontSize) || 60;
+        const size = Math.max(2, Math.round(fontPx * 0.07));
+        el.style.textShadow = bubbleTextShadow(size, BUBBLE_COLOR);
+      });
+    }
+
+    window.addEventListener('resize', applyBubbleOutlines);
+
+    /**
+     * Formats seconds as M:SS
+     */
+    function formatTime(sec) {
+      const clamped = Math.max(0, Math.floor(sec));
+      const mins = Math.floor(clamped / 60);
+      const secs = clamped % 60;
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    /**
+     * Finds the cue index corresponding to a timestamp in seconds
+     */
+    function getCueIndexForTime(t) {
+      for (let i = 0; i < TIMELINE_CUES.length; i++) {
+        if (t >= TIMELINE_CUES[i].start && t < TIMELINE_CUES[i].end) {
+          return i;
+        }
+      }
+      return TIMELINE_CUES.length - 1;
+    }
+
+    /**
+     * Main Playback Animation Loop (60fps precision)
+     */
+    function animationLoop(timestamp) {
+      if (state.isPlaying && state.mode === 'auto') {
+        if (state.hasAudio && !songMedia.paused) {
+          // Exact 1:1 sync with teacher's loaded audio/video file
+          state.currentTime = songMedia.currentTime;
+        } else {
+          // High-precision internal clock fallback
+          if (state.lastFrameTime !== null) {
+            const delta = (timestamp - state.lastFrameTime) / 1000;
+            state.currentTime += delta;
+          }
+        }
+        state.lastFrameTime = timestamp;
+
+        // Check end of 59-second song
+        if (state.currentTime >= state.duration) {
+          state.currentTime = state.duration;
+          pausePlayback();
+        }
+
+        // Update UI scrubber & stage
+        timelineSlider.value = state.currentTime;
+        currentTimeText.textContent = formatTime(state.currentTime);
+        const targetCue = getCueIndexForTime(state.currentTime);
+        renderCue(targetCue);
+      } else {
+        state.lastFrameTime = null;
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * Play / Pause / Restart Controls
+     */
+    function startPlayback() {
+      if (state.currentTime >= state.duration) {
+        state.currentTime = 0;
+        if (state.hasAudio) songMedia.currentTime = 0;
+      }
+      state.isPlaying = true;
+      state.lastFrameTime = performance.now();
+      playIcon.classList.add('hidden');
+      pauseIcon.classList.remove('hidden');
+      playPauseText.textContent = 'Pause';
+      playPauseBtn.classList.replace('bg-[#4CE666]', 'bg-[#FFD600]');
+      playPauseBtn.classList.replace('hover:bg-[#3cd656]', 'hover:bg-[#f0c800]');
+
+      if (state.hasAudio) {
+        songMedia.play().catch(() => {
+          // Fallback seamlessly if browser blocks media play
+        });
+      }
+      resetInactivityTimer();
+    }
+
+    function pausePlayback() {
+      state.isPlaying = false;
+      state.lastFrameTime = null;
+      playIcon.classList.remove('hidden');
+      pauseIcon.classList.add('hidden');
+      playPauseText.textContent = 'Play';
+      playPauseBtn.classList.replace('bg-[#FFD600]', 'bg-[#4CE666]');
+      playPauseBtn.classList.replace('hover:bg-[#f0c800]', 'hover:bg-[#3cd656]');
+
+      if (state.hasAudio && !songMedia.paused) {
+        songMedia.pause();
+      }
+      showControls();
+    }
+
+    function restartPresentation() {
+      if (state.mode === 'auto') {
+        state.currentTime = 0;
+        timelineSlider.value = 0;
+        currentTimeText.textContent = '0:00';
+        if (state.hasAudio) {
+          songMedia.currentTime = 0;
+        }
+        renderCue(0, true);
+      } else {
+        state.stepIndex = 0;
+        renderCue(0, true);
+      }
+    }
+
+    /**
+     * Mode Switcher: Auto Video vs. Step-by-Step / Switch Mode
+     */
+    function setMode(newMode) {
+      state.mode = newMode;
+      if (newMode === 'auto') {
+        modeAutoBtn.className = 'px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition bg-[#FFD600] text-black';
+        modeStepBtn.className = 'px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition text-zinc-300 hover:text-white';
+        timelineRow.classList.remove('hidden');
+        playPauseBtn.classList.remove('hidden');
+        stepControls.classList.add('hidden');
+        stepBadge.classList.add('hidden');
+        // Sync time to current step cue
+        state.currentTime = TIMELINE_CUES[state.stepIndex].start;
+        timelineSlider.value = state.currentTime;
+        currentTimeText.textContent = formatTime(state.currentTime);
+        if (state.hasAudio) songMedia.currentTime = state.currentTime;
+      } else {
+        pausePlayback();
+        modeStepBtn.className = 'px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition bg-[#FFD600] text-black';
+        modeAutoBtn.className = 'px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition text-zinc-300 hover:text-white';
+        timelineRow.classList.add('hidden');
+        playPauseBtn.classList.add('hidden');
+        stepControls.classList.remove('hidden');
+        stepBadge.classList.remove('hidden');
+        state.stepIndex = Math.max(0, state.activeCueIndex);
+        renderCue(state.stepIndex, true);
+      }
+    }
+
+    function advanceStep(delta) {
+      const next = Math.max(0, Math.min(TIMELINE_CUES.length - 1, state.stepIndex + delta));
+      state.stepIndex = next;
+      renderCue(state.stepIndex, true);
+    }
+
+    /**
+     * Distraction-Free Stage Auto-Hide Controls (after 2s of inactivity during playback)
+     */
+    function showControls() {
+      document.body.classList.remove('ui-hidden');
+      resetInactivityTimer();
+    }
+
+    function resetInactivityTimer() {
+      clearTimeout(state.inactivityTimer);
+      if (state.isPlaying && state.mode === 'auto' && a11yPanel.classList.contains('hidden')) {
+        state.inactivityTimer = setTimeout(() => {
+          document.body.classList.add('ui-hidden');
+        }, 2000);
+      }
+    }
+
+    /**
+     * Show non-blocking Toast Message
+     */
+    function showToast(text) {
+      toastMsg.textContent = text;
+      toastMsg.classList.remove('opacity-0');
+      setTimeout(() => {
+        toastMsg.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    /**
+     * Event Listeners
+     */
+    playPauseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state.isPlaying) {
+        pausePlayback();
+      } else {
+        startPlayback();
+      }
+    });
+
+    restartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      restartPresentation();
+    });
+
+    timelineSlider.addEventListener('input', (e) => {
+      e.stopPropagation();
+      const newTime = parseFloat(e.target.value);
+      state.currentTime = newTime;
+      currentTimeText.textContent = formatTime(newTime);
+      if (state.hasAudio) {
+        songMedia.currentTime = newTime;
+      }
+      renderCue(getCueIndexForTime(newTime));
+    });
+
+    modeAutoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMode('auto');
+    });
+
+    modeStepBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMode('step');
+    });
+
+    prevStepBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      advanceStep(-1);
+    });
+
+    nextStepBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      advanceStep(1);
+    });
+
+    // Tapping the stage advances in Step-by-Step mode or toggles controls in Auto mode
+    stageArea.addEventListener('click', () => {
+      if (!a11yPanel.classList.contains('hidden')) {
+        a11yPanel.classList.add('hidden');
+        return;
+      }
+      if (state.mode === 'step') {
+        if (state.stepIndex < TIMELINE_CUES.length - 1) {
+          advanceStep(1);
+        } else {
+          state.stepIndex = 0;
+          renderCue(0, true);
+        }
+      } else {
+        showControls();
+      }
+    });
+
+    // Keyboard & Assistive Switch Support (Spacebar, Enter, Right/Left Arrows)
+    document.addEventListener('keydown', (e) => {
+      // Avoid triggering if user is interacting with a range slider directly
+      if (document.activeElement === timelineSlider && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        return;
+      }
+
+      if (state.mode === 'step') {
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (state.stepIndex < TIMELINE_CUES.length - 1) {
+            advanceStep(1);
+          } else {
+            state.stepIndex = 0;
+            renderCue(0, true);
+          }
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          advanceStep(-1);
+        }
+      } else {
+        if (e.key === ' ') {
+          e.preventDefault();
+          state.isPlaying ? pausePlayback() : startPlayback();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          state.currentTime = Math.min(state.duration, state.currentTime + 2);
+          if (state.hasAudio) songMedia.currentTime = state.currentTime;
+          timelineSlider.value = state.currentTime;
+          currentTimeText.textContent = formatTime(state.currentTime);
+          renderCue(getCueIndexForTime(state.currentTime));
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          state.currentTime = Math.max(0, state.currentTime - 2);
+          if (state.hasAudio) songMedia.currentTime = state.currentTime;
+          timelineSlider.value = state.currentTime;
+          currentTimeText.textContent = formatTime(state.currentTime);
+          renderCue(getCueIndexForTime(state.currentTime));
+        }
+      }
+    });
+
+    /**
+     * Song length comes from the audio file itself. The last scene stays on screen until the song ends.
+     */
+    const DEFAULT_SONG_NAME = 'Circles, Squares and You';
+    const durationText = document.getElementById('durationText');
+
+    function setDuration(seconds) {
+      const lastCueStart = TIMELINE_CUES[TIMELINE_CUES.length - 1].start;
+      if (!Number.isFinite(seconds) || !(seconds > lastCueStart)) seconds = 59;
+      state.duration = seconds;
+      TIMELINE_CUES[TIMELINE_CUES.length - 1].end = seconds;
+      timelineSlider.max = seconds;
+      durationText.textContent = formatTime(seconds);
+    }
+
+    songMedia.addEventListener('loadedmetadata', () => {
+      state.hasAudio = true;
+      setDuration(songMedia.duration);
+    });
+
+    // Some browsers only learn the exact length after the song starts.
+    songMedia.addEventListener('durationchange', () => {
+      if (state.hasAudio) setDuration(songMedia.duration);
+    });
+
+    songMedia.addEventListener('ended', () => {
+      state.currentTime = state.duration;
+      pausePlayback();
+    });
+
+    // If the song file is missing (for example, only the .html was copied), run silently on the 59-second clock.
+    songMedia.addEventListener('error', () => {
+      if (!songMedia.getAttribute('src')) return;
+      state.hasAudio = false;
+      audioLabelText.textContent = 'Load Song';
+      setDuration(59);
+      showToast('Song file not found. Use Load Song to pick it.');
+    });
+
+    if (songMedia.getAttribute('src')) {
+      audioLabelText.textContent = DEFAULT_SONG_NAME;
+    }
+    // The song may have finished loading before these listeners were attached.
+    if (songMedia.readyState >= 1) {
+      state.hasAudio = true;
+      setDuration(songMedia.duration);
+    }
+
+    // Local Audio / Video File Loader
+    audioFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const objectURL = URL.createObjectURL(file);
+      pausePlayback();
+      songMedia.src = objectURL;
+      state.hasAudio = true;
+      audioLabelText.textContent = file.name;
+      restartPresentation();
+      showToast(`Loaded: ${file.name}`);
+    });
+
+    // Accessibility Panel Toggles
+    toggleSettingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = a11yPanel.classList.toggle('hidden');
+      toggleSettingsBtn.setAttribute('aria-expanded', String(!isHidden));
+      showControls();
+    });
+
+    closeSettingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      a11yPanel.classList.add('hidden');
+      toggleSettingsBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    a11yPanel.addEventListener('click', (e) => e.stopPropagation());
+
+    // Captions Toggle
+    toggleCaptionsBtn.addEventListener('click', () => {
+      state.captionsEnabled = !state.captionsEnabled;
+      if (state.captionsEnabled) {
+        captionContainer.classList.remove('hidden');
+        toggleCaptionsBtn.textContent = 'ON';
+        toggleCaptionsBtn.className = 'px-4 py-2 rounded-xl font-bold text-sm bg-[#4CE666] text-black transition';
+      } else {
+        captionContainer.classList.add('hidden');
+        toggleCaptionsBtn.textContent = 'OFF';
+        toggleCaptionsBtn.className = 'px-4 py-2 rounded-xl font-bold text-sm bg-zinc-700 text-zinc-200 transition';
+      }
+    });
+
+    // Motion Style Options
+    motionOptBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.getAttribute('data-motion');
+        state.motionStyle = chosen;
+
+        stageArea.classList.remove('motion-cvi', 'motion-lively', 'motion-still');
+        stageArea.classList.add(`motion-${chosen}`);
+
+        motionOptBtns.forEach((b) => {
+          if (b === btn) {
+            b.className = 'motion-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition';
+          } else {
+            b.className = 'motion-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition';
+          }
+        });
+      });
+    });
+
+    // Shape Size Options
+    sizeOptBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.getAttribute('data-size');
+        state.shapeSize = chosen;
+
+        sizeOptBtns.forEach((b) => {
+          if (b === btn) {
+            b.className = 'size-opt-btn py-2 px-3 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition';
+          } else {
+            b.className = 'size-opt-btn py-2 px-3 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition';
+          }
+        });
+
+        renderCue(state.activeCueIndex, true);
+      });
+    });
+
+    // Fullscreen Toggle
+    fullscreenBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('Fullscreen not supported in this window');
+        });
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // Mouse & Touch Activity Listeners for Auto-Hiding UI
+    ['mousemove', 'touchstart', 'pointerdown'].forEach((evt) => {
+      document.addEventListener(evt, showControls, { passive: true });
+    });
+
+    // Initialize Stage on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCue(0, true);
+      requestAnimationFrame(animationLoop);
+    });
+  </script>
+</body>
+</html>
