@@ -190,18 +190,8 @@
       <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Shapes! Moving Song</h1>
     </div>
 
-    <!-- Mode Switcher & Settings Trigger -->
+    <!-- Song & Options -->
     <div class="flex items-center gap-2 sm:gap-3">
-      <!-- Mode Toggle Pill -->
-      <div class="flex items-center bg-zinc-900 border border-zinc-700 rounded-full p-1" role="group" aria-label="Presentation Mode">
-        <button id="modeAutoBtn" class="px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition bg-[#FFD600] text-black">
-          Auto Video
-        </button>
-        <button id="modeStepBtn" class="px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition text-zinc-300 hover:text-white">
-          Step-by-Step
-        </button>
-      </div>
-
       <!-- Load Audio File Button -->
       <label for="audioFileInput" class="cursor-pointer flex items-center gap-2 px-3 py-2 sm:px-4 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs sm:text-sm font-bold text-white transition" title="Load your local song audio or video file">
         <svg class="w-4 h-4 text-[#4CE666]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -261,27 +251,30 @@
         </div>
       </div>
 
-      <!-- Space Bar Animation Selector -->
+      <!-- Enter Key: Shape Animation -->
       <div class="bg-zinc-900 p-3 rounded-xl">
-        <div class="text-sm font-bold text-white mb-2">Space Bar Animation</div>
+        <div class="text-sm font-bold text-white mb-2">Enter Key: Shape Movement</div>
         <div class="grid grid-cols-3 gap-1.5">
-          <button data-fx="turns" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition">
-            Take Turns
-          </button>
-          <button data-fx="spin" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
-            Spin
-          </button>
-          <button data-fx="grow" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
-            Grow
-          </button>
-          <button data-fx="bounce" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
-            Bounce
-          </button>
-          <button data-fx="wiggle" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">
-            Wiggle
-          </button>
+          <button data-fx="turns" aria-pressed="true" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition">Take Turns</button>
+          <button data-fx="spin" aria-pressed="false" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">Spin</button>
+          <button data-fx="grow" aria-pressed="false" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">Grow</button>
+          <button data-fx="bounce" aria-pressed="false" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">Bounce</button>
+          <button data-fx="wiggle" aria-pressed="false" class="fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">Wiggle</button>
         </div>
         <div class="text-xs text-zinc-400 mt-2">Take Turns goes spin, grow, bounce, wiggle, in the same order every time.</div>
+      </div>
+
+      <!-- Enter Key: Timed Music -->
+      <div class="bg-zinc-900 p-3 rounded-xl">
+        <div class="text-sm font-bold text-white mb-2">Enter Key: Play Music For</div>
+        <div class="grid grid-cols-5 gap-1.5">
+          <button data-seconds="0" aria-pressed="true" class="enter-music-btn py-2 px-1 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition">Off</button>
+          <button data-seconds="3" aria-pressed="false" class="enter-music-btn py-2 px-1 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">3 sec</button>
+          <button data-seconds="5" aria-pressed="false" class="enter-music-btn py-2 px-1 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">5 sec</button>
+          <button data-seconds="10" aria-pressed="false" class="enter-music-btn py-2 px-1 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">10 sec</button>
+          <button data-seconds="15" aria-pressed="false" class="enter-music-btn py-2 px-1 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition">15 sec</button>
+        </div>
+        <div class="text-xs text-zinc-400 mt-2">Each Enter press plays the song from where it stopped, then it fades out. Another press before it ends starts the time over.</div>
       </div>
 
       <!-- Shape Size Selector -->
@@ -297,14 +290,12 @@
         </div>
       </div>
 
-      <!-- Step-by-Step Hint -->
-      <div class="text-xs text-zinc-400 bg-zinc-900/60 p-3 rounded-xl leading-relaxed">
-        <strong class="text-white">Keys:</strong>
-        <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Space</span> makes the shapes move.
-        <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Enter</span> goes to the next slide, and
-        <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Backspace</span> goes back one.
-        In Auto Video, <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">P</span> plays and pauses.
-        In Step-by-Step, tapping the black stage also goes to the next slide.
+      <!-- Keys -->
+      <div class="text-xs text-zinc-400 bg-zinc-900/60 p-3 rounded-xl leading-relaxed space-y-1">
+        <div><span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Space</span> plays or pauses the music.</div>
+        <div><span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Enter</span> moves the shapes.</div>
+        <div><span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Tab</span> goes to the next slide. <span class="px-1.5 py-0.5 bg-zinc-800 rounded text-white font-mono">Shift+Tab</span> goes back.</div>
+        <div>Tapping the black stage also goes to the next slide.</div>
       </div>
     </div>
   </aside>
@@ -328,66 +319,55 @@
       <p id="subCaption" class="bubble-text mt-3 sm:mt-5 text-2xl sm:text-4xl leading-tight hidden"></p>
     </div>
 
-    <!-- Subtle Step-by-Step Indicator Badge (Only shown in Step-by-Step Mode when UI is visible) -->
-    <div id="stepBadge" class="hidden ui-chrome ui-chrome-bottom fixed bottom-24 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-700 text-xs sm:text-sm font-bold text-[#FFD600] pointer-events-none">
-      Step 1 of 14 • Enter: next slide • Space: move shapes
-    </div>
   </main>
 
   <!-- Bottom Playback Control Bar (Auto-hides during playback) -->
   <footer class="ui-chrome ui-chrome-bottom fixed bottom-0 left-0 right-0 z-30 px-4 py-3 sm:px-8 sm:py-4 bg-gradient-to-t from-black/95 via-black/85 to-transparent">
     <div class="max-w-5xl mx-auto flex flex-col gap-2.5">
 
-      <!-- Timeline Scrubber Row (Shown in Auto Video Mode) -->
-      <div id="timelineRow" class="flex items-center gap-3 sm:gap-4">
+      <!-- Music position -->
+      <div class="flex items-center gap-3 sm:gap-4">
         <span id="currentTimeText" class="text-xs sm:text-sm font-mono font-bold text-zinc-200 w-11 text-right">0:00</span>
-        <input id="timelineSlider" type="range" min="0" max="59" step="0.1" value="0" class="flex-1" aria-label="Song Timeline Scrubber" />
-        <span id="durationText" class="text-xs sm:text-sm font-mono font-bold text-zinc-400 w-11">0:59</span>
+        <input id="timelineSlider" type="range" min="0" max="65" step="0.1" value="0" class="flex-1" aria-label="Song position" />
+        <span id="durationText" class="text-xs sm:text-sm font-mono font-bold text-zinc-400 w-11">0:00</span>
       </div>
 
-      <!-- Buttons Row -->
-      <div class="flex items-center justify-between gap-2">
-        <!-- Left: Restart & Play/Pause (or Prev/Next in Step Mode) -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <button id="restartBtn" class="p-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white transition active:scale-95" title="Restart (0:00)" aria-label="Restart">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button id="restartBtn" class="p-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white transition active:scale-95" title="Back to slide 1 and the start of the song" aria-label="Start over">
             <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
           </button>
 
-          <!-- Auto Mode Play/Pause Button -->
-          <button id="playPauseBtn" class="flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-[#4CE666] hover:bg-[#3cd656] text-black font-extrabold text-base sm:text-lg shadow-lg transition active:scale-95">
-            <svg id="playIcon" class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-            <svg id="pauseIcon" class="w-6 h-6 fill-current hidden" viewBox="0 0 24 24">
-              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-            </svg>
-            <span id="playPauseText">Play</span>
+          <button id="prevStepBtn" class="px-4 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm sm:text-base transition active:scale-95" title="Previous slide (Shift+Tab)">
+            ← Back
           </button>
 
-          <!-- Step-by-Step Prev/Next Controls (Hidden in Auto Mode) -->
-          <div id="stepControls" class="hidden flex items-center gap-2">
-            <button id="prevStepBtn" class="px-4 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-sm sm:text-base transition active:scale-95">
-              ← Back
-            </button>
-            <button id="nextStepBtn" class="px-6 py-3 rounded-2xl bg-[#FFD600] hover:bg-[#f0c800] text-black font-extrabold text-base sm:text-lg shadow-lg transition active:scale-95">
-              Next Slide →
-            </button>
-          </div>
+          <button id="nextStepBtn" class="flex flex-col items-center px-5 py-2 rounded-2xl bg-white hover:bg-zinc-200 text-black font-extrabold text-base sm:text-lg shadow-lg transition active:scale-95" title="Next slide (Tab)">
+            <span>Next Slide →</span>
+            <span class="text-[10px] font-mono font-bold opacity-70">Tab</span>
+          </button>
 
-          <!-- Space bar animation, as a button for touch screens and mouse switches -->
-          <button id="animateBtn" class="px-4 py-3 rounded-2xl bg-[#1E90FF] hover:bg-[#1a7fe0] text-white font-extrabold text-sm sm:text-base shadow-lg transition active:scale-95" title="Move the shapes (Space)">
-            Move Shapes
+          <button id="playPauseBtn" class="flex flex-col items-center px-5 py-2 rounded-2xl bg-[#4CE666] hover:bg-[#3cd656] text-black font-extrabold text-base sm:text-lg shadow-lg transition active:scale-95" title="Play or pause the music (Space)">
+            <span class="flex items-center gap-2">
+              <svg id="playIcon" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+              <svg id="pauseIcon" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
+              <span id="playPauseText">Play Music</span>
+            </span>
+            <span class="text-[10px] font-mono font-bold opacity-70">Space</span>
+          </button>
+
+          <button id="animateBtn" class="flex flex-col items-center px-5 py-2 rounded-2xl bg-[#1E90FF] hover:bg-[#1a7fe0] text-white font-extrabold text-base sm:text-lg shadow-lg transition active:scale-95" title="Move the shapes (Enter)">
+            <span>Move Shapes</span>
+            <span class="text-[10px] font-mono font-bold opacity-80">Enter</span>
           </button>
         </div>
 
-        <!-- Center: Current Scene Label -->
-        <div id="sceneNameDisplay" class="hidden md:block text-sm font-bold text-zinc-400">
-          Scene 1: Intro
+        <div id="sceneNameDisplay" class="hidden md:block text-sm font-bold text-zinc-400 text-right">
+          Slide 1 of 21
         </div>
 
-        <!-- Right: Fullscreen Toggle -->
         <button id="fullscreenBtn" class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-bold text-xs sm:text-sm transition active:scale-95" title="Toggle Fullscreen">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
@@ -417,8 +397,8 @@
     };
 
     /**
-     * Exact 59-Second Synchronized Cues
-     * Each entry defines a distinct visual state matching the song's lyrics and book aesthetics.
+     * Slides, in order. Each one is a visual state matching a line of the song.
+     * start / end are where that line falls in the song (for reference; slides change only with Tab).
      */
     const TIMELINE_CUES = [
       // 1. 0:00 – 0:08 | Intro
@@ -691,20 +671,19 @@
      * Application State
      */
     const state = {
-      mode: 'auto', // 'auto' | 'step'
-      isPlaying: false,
-      currentTime: 0,
-      duration: 59.0,
       hasAudio: false,
-      lastFrameTime: null,
       activeCueIndex: -1,
       stepIndex: 0,
       captionsEnabled: true,
       motionStyle: 'cvi', // 'cvi' | 'lively' | 'still'
       shapeSize: 'xl', // 'xl' | 'standard'
-      spaceFx: 'turns', // 'turns' | 'spin' | 'grow' | 'bounce' | 'wiggle'
+      enterFx: 'turns', // 'turns' | 'spin' | 'grow' | 'bounce' | 'wiggle'
       fxTurn: 0,
-      inactivityTimer: null
+      enterMusicSeconds: 0, // 0 = Enter does not play music
+      enterMusicTimer: null,
+      fadeTimer: null,
+      inactivityTimer: null,
+      toastTimer: null
     };
 
     // DOM Elements
@@ -727,14 +706,9 @@
     const fullscreenBtn = document.getElementById('fullscreenBtn');
     const sceneNameDisplay = document.getElementById('sceneNameDisplay');
 
-    // Mode & Step Controls
-    const modeAutoBtn = document.getElementById('modeAutoBtn');
-    const modeStepBtn = document.getElementById('modeStepBtn');
-    const timelineRow = document.getElementById('timelineRow');
-    const stepControls = document.getElementById('stepControls');
+    const durationText = document.getElementById('durationText');
     const prevStepBtn = document.getElementById('prevStepBtn');
     const nextStepBtn = document.getElementById('nextStepBtn');
-    const stepBadge = document.getElementById('stepBadge');
     const animateBtn = document.getElementById('animateBtn');
 
     // Settings Panel Elements
@@ -742,8 +716,6 @@
     const closeSettingsBtn = document.getElementById('closeSettingsBtn');
     const a11yPanel = document.getElementById('a11yPanel');
     const toggleCaptionsBtn = document.getElementById('toggleCaptionsBtn');
-    const motionOptBtns = document.querySelectorAll('.motion-opt-btn');
-    const sizeOptBtns = document.querySelectorAll('.size-opt-btn');
     const toastMsg = document.getElementById('toastMsg');
 
     /**
@@ -830,8 +802,7 @@
       const cue = TIMELINE_CUES[cueIndex];
 
       // Update scene indicator
-      sceneNameDisplay.textContent = cue.sceneLabel;
-      stepBadge.textContent = `Step ${cueIndex + 1} of ${TIMELINE_CUES.length} • Enter: next slide • Space: move shapes`;
+      sceneNameDisplay.textContent = `Slide ${cueIndex + 1} of ${TIMELINE_CUES.length} · ${cue.sceneLabel}`;
 
       // Update optional top title ("Shapes!" on Intro)
       if (cue.title) {
@@ -909,240 +880,145 @@
       return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
     }
 
-    /**
-     * Finds the cue index corresponding to a timestamp in seconds
-     */
-    function getCueIndexForTime(t) {
-      for (let i = 0; i < TIMELINE_CUES.length; i++) {
-        if (t >= TIMELINE_CUES[i].start && t < TIMELINE_CUES[i].end) {
-          return i;
-        }
-      }
-      return TIMELINE_CUES.length - 1;
+    // =====================================================================
+    // Slides: Step-by-Step only. Tab = next slide, Shift+Tab = back.
+    // =====================================================================
+    function goToSlide(index) {
+      const last = TIMELINE_CUES.length - 1;
+      if (index > last) index = 0; // after the last slide, start again
+      if (index < 0) index = 0;
+      state.stepIndex = index;
+      renderCue(index, true);
     }
 
-    /**
-     * Main Playback Animation Loop (60fps precision)
-     */
-    function animationLoop(timestamp) {
-      if (state.isPlaying && state.mode === 'auto') {
-        if (state.hasAudio && !songMedia.paused) {
-          // Exact 1:1 sync with teacher's loaded audio/video file
-          state.currentTime = songMedia.currentTime;
-        } else {
-          // High-precision internal clock fallback
-          if (state.lastFrameTime !== null) {
-            const delta = (timestamp - state.lastFrameTime) / 1000;
-            state.currentTime += delta;
-          }
-        }
-        state.lastFrameTime = timestamp;
+    function nextSlide() { goToSlide(state.stepIndex + 1); }
+    function previousSlide() { goToSlide(state.stepIndex - 1); }
 
-        // Check end of 59-second song
-        if (state.currentTime >= state.duration) {
-          state.currentTime = state.duration;
-          pausePlayback();
-        }
+    // =====================================================================
+    // Music: Space = play / pause. It plays on its own and does not change slides.
+    // =====================================================================
+    const DEFAULT_SONG_NAME = 'Circles, Squares and You';
 
-        // Update UI scrubber & stage
-        timelineSlider.value = state.currentTime;
-        currentTimeText.textContent = formatTime(state.currentTime);
-        const targetCue = getCueIndexForTime(state.currentTime);
-        renderCue(targetCue);
+    function setDuration(seconds) {
+      if (!Number.isFinite(seconds) || seconds <= 0) return;
+      timelineSlider.max = seconds;
+      durationText.textContent = formatTime(seconds);
+    }
+
+    function updateMusicButton() {
+      const playing = !songMedia.paused;
+      playIcon.classList.toggle('hidden', playing);
+      pauseIcon.classList.toggle('hidden', !playing);
+      playPauseText.textContent = playing ? 'Pause Music' : 'Play Music';
+      playPauseBtn.classList.toggle('bg-[#4CE666]', !playing);
+      playPauseBtn.classList.toggle('hover:bg-[#3cd656]', !playing);
+      playPauseBtn.classList.toggle('bg-[#FFD600]', playing);
+      playPauseBtn.classList.toggle('hover:bg-[#f0c800]', playing);
+    }
+
+    // Stops any timed Enter music and any fade that is under way.
+    function clearTimedMusic() {
+      clearTimeout(state.enterMusicTimer);
+      clearInterval(state.fadeTimer);
+      state.enterMusicTimer = null;
+      state.fadeTimer = null;
+      songMedia.volume = 1;
+    }
+
+    function playMusic() {
+      if (!state.hasAudio) {
+        showToast('No song yet. Use Load Song to pick one.');
+        return;
+      }
+      songMedia.play().catch(() => showToast('The browser blocked the music. Press again.'));
+    }
+
+    function toggleMusic() {
+      const timedPlayRunning = state.enterMusicTimer !== null || state.fadeTimer !== null;
+      clearTimedMusic();
+      if (songMedia.paused) {
+        playMusic();
+      } else if (timedPlayRunning) {
+        // Music started by Enter: Space keeps it playing instead of stopping it.
+        return;
       } else {
-        state.lastFrameTime = null;
-      }
-
-      requestAnimationFrame(animationLoop);
-    }
-
-    /**
-     * Play / Pause / Restart Controls
-     */
-    function startPlayback() {
-      if (state.currentTime >= state.duration) {
-        state.currentTime = 0;
-        if (state.hasAudio) songMedia.currentTime = 0;
-      }
-      state.isPlaying = true;
-      state.lastFrameTime = performance.now();
-      playIcon.classList.add('hidden');
-      pauseIcon.classList.remove('hidden');
-      playPauseText.textContent = 'Pause';
-      playPauseBtn.classList.replace('bg-[#4CE666]', 'bg-[#FFD600]');
-      playPauseBtn.classList.replace('hover:bg-[#3cd656]', 'hover:bg-[#f0c800]');
-
-      if (state.hasAudio) {
-        songMedia.play().catch(() => {
-          // Fallback seamlessly if browser blocks media play
-        });
-      }
-      resetInactivityTimer();
-    }
-
-    function pausePlayback() {
-      state.isPlaying = false;
-      state.lastFrameTime = null;
-      playIcon.classList.remove('hidden');
-      pauseIcon.classList.add('hidden');
-      playPauseText.textContent = 'Play';
-      playPauseBtn.classList.replace('bg-[#FFD600]', 'bg-[#4CE666]');
-      playPauseBtn.classList.replace('hover:bg-[#f0c800]', 'hover:bg-[#3cd656]');
-
-      if (state.hasAudio && !songMedia.paused) {
         songMedia.pause();
       }
-      showControls();
     }
 
-    function restartPresentation() {
-      if (state.mode === 'auto') {
-        state.currentTime = 0;
-        timelineSlider.value = 0;
-        currentTimeText.textContent = '0:00';
-        if (state.hasAudio) {
-          songMedia.currentTime = 0;
+    // Short fade so the music does not cut off suddenly.
+    function fadeOutAndPause() {
+      clearInterval(state.fadeTimer);
+      let vol = 1;
+      state.fadeTimer = setInterval(() => {
+        vol -= 0.1;
+        if (vol <= 0) {
+          clearInterval(state.fadeTimer);
+          state.fadeTimer = null;
+          songMedia.pause();
+          songMedia.volume = 1;
+        } else {
+          songMedia.volume = vol;
         }
-        renderCue(0, true);
-      } else {
-        state.stepIndex = 0;
-        renderCue(0, true);
-      }
+      }, 50);
     }
 
-    /**
-     * Mode Switcher: Auto Video vs. Step-by-Step / Switch Mode
-     */
-    function setMode(newMode) {
-      state.mode = newMode;
-      if (newMode === 'auto') {
-        modeAutoBtn.className = 'px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition bg-[#FFD600] text-black';
-        modeStepBtn.className = 'px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition text-zinc-300 hover:text-white';
-        timelineRow.classList.remove('hidden');
-        playPauseBtn.classList.remove('hidden');
-        stepControls.classList.add('hidden');
-        stepBadge.classList.add('hidden');
-        // Sync time to current step cue
-        state.currentTime = TIMELINE_CUES[state.stepIndex].start;
-        timelineSlider.value = state.currentTime;
-        currentTimeText.textContent = formatTime(state.currentTime);
-        if (state.hasAudio) songMedia.currentTime = state.currentTime;
-      } else {
-        pausePlayback();
-        modeStepBtn.className = 'px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition bg-[#FFD600] text-black';
-        modeAutoBtn.className = 'px-3 py-1.5 sm:px-4 rounded-full text-xs sm:text-sm font-bold transition text-zinc-300 hover:text-white';
-        timelineRow.classList.add('hidden');
-        playPauseBtn.classList.add('hidden');
-        stepControls.classList.remove('hidden');
-        stepBadge.classList.remove('hidden');
-        state.stepIndex = Math.max(0, state.activeCueIndex);
-        renderCue(state.stepIndex, true);
-      }
+    // Enter: if the teacher set a time, the music plays for that long, then fades out.
+    // Pressing Enter again before it ends starts the time over.
+    // If the music is already playing from Space, Enter leaves it alone.
+    function playMusicForEnter() {
+      const seconds = state.enterMusicSeconds;
+      if (!seconds || !state.hasAudio) return;
+      const timedPlayRunning = state.enterMusicTimer !== null || state.fadeTimer !== null;
+      if (!songMedia.paused && !timedPlayRunning) return;
+      clearTimedMusic();
+      playMusic();
+      state.enterMusicTimer = setTimeout(() => {
+        state.enterMusicTimer = null;
+        fadeOutAndPause();
+      }, seconds * 1000);
     }
 
-    function advanceStep(delta) {
-      const next = Math.max(0, Math.min(TIMELINE_CUES.length - 1, state.stepIndex + delta));
-      state.stepIndex = next;
-      renderCue(state.stepIndex, true);
-    }
+    songMedia.addEventListener('play', () => { updateMusicButton(); resetInactivityTimer(); });
+    songMedia.addEventListener('pause', updateMusicButton);
+    songMedia.addEventListener('ended', () => { clearTimedMusic(); updateMusicButton(); });
+    songMedia.addEventListener('timeupdate', () => {
+      timelineSlider.value = songMedia.currentTime;
+      currentTimeText.textContent = formatTime(songMedia.currentTime);
+    });
+    songMedia.addEventListener('loadedmetadata', () => {
+      state.hasAudio = true;
+      setDuration(songMedia.duration);
+    });
+    songMedia.addEventListener('durationchange', () => setDuration(songMedia.duration));
 
-    /**
-     * Distraction-Free Stage Auto-Hide Controls (after 2s of inactivity during playback)
-     */
-    function showControls() {
-      document.body.classList.remove('ui-hidden');
-      resetInactivityTimer();
-    }
-
-    function resetInactivityTimer() {
-      clearTimeout(state.inactivityTimer);
-      if (state.isPlaying && state.mode === 'auto' && a11yPanel.classList.contains('hidden')) {
-        state.inactivityTimer = setTimeout(() => {
-          document.body.classList.add('ui-hidden');
-        }, 2000);
-      }
-    }
-
-    /**
-     * Show non-blocking Toast Message
-     */
-    function showToast(text) {
-      toastMsg.textContent = text;
-      toastMsg.classList.remove('opacity-0');
-      setTimeout(() => {
-        toastMsg.classList.add('opacity-0');
-      }, 2600);
-    }
-
-    /**
-     * Event Listeners
-     */
-    playPauseBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (state.isPlaying) {
-        pausePlayback();
-      } else {
-        startPlayback();
-      }
+    // If the song file is missing (for example, only the .html was copied), say so.
+    songMedia.addEventListener('error', () => {
+      if (!songMedia.getAttribute('src')) return;
+      state.hasAudio = false;
+      audioLabelText.textContent = 'Load Song';
+      showToast('Song file not found. Use Load Song to pick it.');
     });
 
-    restartBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      restartPresentation();
-    });
+    if (songMedia.getAttribute('src')) {
+      audioLabelText.textContent = DEFAULT_SONG_NAME;
+    }
+    // The song may have finished loading before these listeners were attached.
+    if (songMedia.readyState >= 1) {
+      state.hasAudio = true;
+      setDuration(songMedia.duration);
+    }
 
     timelineSlider.addEventListener('input', (e) => {
       e.stopPropagation();
-      const newTime = parseFloat(e.target.value);
-      state.currentTime = newTime;
-      currentTimeText.textContent = formatTime(newTime);
-      if (state.hasAudio) {
-        songMedia.currentTime = newTime;
-      }
-      renderCue(getCueIndexForTime(newTime));
+      const t = parseFloat(e.target.value);
+      if (state.hasAudio) songMedia.currentTime = t;
+      currentTimeText.textContent = formatTime(t);
     });
 
-    modeAutoBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setMode('auto');
-    });
-
-    modeStepBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setMode('step');
-    });
-
-    prevStepBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      advanceStep(-1);
-    });
-
-    nextStepBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      advanceStep(1);
-    });
-
-    // Tapping the stage advances in Step-by-Step mode or toggles controls in Auto mode
-    stageArea.addEventListener('click', () => {
-      if (!a11yPanel.classList.contains('hidden')) {
-        a11yPanel.classList.add('hidden');
-        return;
-      }
-      if (state.mode === 'step') {
-        if (state.stepIndex < TIMELINE_CUES.length - 1) {
-          advanceStep(1);
-        } else {
-          state.stepIndex = 0;
-          renderCue(0, true);
-        }
-      } else {
-        showControls();
-      }
-    });
-
-    /**
-     * Space bar animations. Each plays once on every shape on screen.
-     */
+    // =====================================================================
+    // Enter: shape animations
+    // =====================================================================
     const SHAPE_FX = {
       spin: {
         keyframes: [
@@ -1189,7 +1065,7 @@
     const FX_TURN_ORDER = ['spin', 'grow', 'bounce', 'wiggle'];
 
     function animateShapes() {
-      let name = state.spaceFx;
+      let name = state.enterFx;
       if (name === 'turns') {
         name = FX_TURN_ORDER[state.fxTurn % FX_TURN_ORDER.length];
         state.fxTurn++;
@@ -1203,174 +1079,112 @@
       });
     }
 
-    /**
-     * Next / previous slide. Auto Video jumps the song to that slide; Step-by-Step loops back to the start after the last slide.
-     */
-    function seekTo(t) {
-      state.currentTime = Math.max(0, Math.min(state.duration, t));
-      if (state.hasAudio) songMedia.currentTime = state.currentTime;
-      timelineSlider.value = state.currentTime;
-      currentTimeText.textContent = formatTime(state.currentTime);
-      renderCue(getCueIndexForTime(state.currentTime));
-    }
-
-    function nextSlide() {
-      if (state.mode === 'step') {
-        if (state.stepIndex < TIMELINE_CUES.length - 1) {
-          advanceStep(1);
-        } else {
-          state.stepIndex = 0;
-          renderCue(0, true);
-        }
-      } else {
-        const next = getCueIndexForTime(state.currentTime) + 1;
-        if (next < TIMELINE_CUES.length) seekTo(TIMELINE_CUES[next].start);
-      }
-    }
-
-    function previousSlide() {
-      if (state.mode === 'step') {
-        advanceStep(-1);
-      } else {
-        const prev = Math.max(0, getCueIndexForTime(state.currentTime) - 1);
-        seekTo(TIMELINE_CUES[prev].start);
-      }
-    }
-
-    animateBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
+    function enterPressed() {
       animateShapes();
+      playMusicForEnter();
+    }
+
+    // =====================================================================
+    // Controls stay out of the way: they fade after 3 seconds without mouse or touch.
+    // =====================================================================
+    function showControls() {
+      document.body.classList.remove('ui-hidden');
+      resetInactivityTimer();
+    }
+
+    function resetInactivityTimer() {
+      clearTimeout(state.inactivityTimer);
+      if (a11yPanel.classList.contains('hidden')) {
+        state.inactivityTimer = setTimeout(() => {
+          document.body.classList.add('ui-hidden');
+        }, 3000);
+      }
+    }
+
+    function showToast(text) {
+      toastMsg.textContent = text;
+      toastMsg.classList.remove('opacity-0');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => toastMsg.classList.add('opacity-0'), 2600);
+    }
+
+    // =====================================================================
+    // Buttons
+    // =====================================================================
+    playPauseBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMusic(); });
+    animateBtn.addEventListener('click', (e) => { e.stopPropagation(); enterPressed(); });
+    prevStepBtn.addEventListener('click', (e) => { e.stopPropagation(); previousSlide(); });
+    nextStepBtn.addEventListener('click', (e) => { e.stopPropagation(); nextSlide(); });
+
+    restartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearTimedMusic();
+      songMedia.pause();
+      if (state.hasAudio) songMedia.currentTime = 0;
+      state.fxTurn = 0;
+      goToSlide(0);
     });
 
-    // A button clicked with the mouse should not keep focus, so Space and Enter go back to moving shapes and changing slides.
-    // Buttons reached with Tab still work with Space and Enter as usual.
+    // Tapping the black stage goes to the next slide (or closes the Options panel).
+    stageArea.addEventListener('click', () => {
+      if (!a11yPanel.classList.contains('hidden')) {
+        a11yPanel.classList.add('hidden');
+        toggleSettingsBtn.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      nextSlide();
+    });
+
+    // A button clicked with the mouse should not keep focus, so the keys keep doing their jobs.
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (btn && e.detail > 0) btn.blur();
     }, true); // capture: many buttons stop the click from bubbling
 
-    // Keyboard & Assistive Switch Support
-    // Space: move the shapes. Enter: next slide. Backspace: previous slide. P: play / pause (Auto Video).
+    // =====================================================================
+    // Keyboard & switches
+    // Space: play / pause music. Enter: move the shapes (and timed music, if set).
+    // Tab: next slide. Shift+Tab, Backspace or Left Arrow: back one. Right Arrow: next.
+    // =====================================================================
     document.addEventListener('keydown', (e) => {
-      // Let a focused button or the timeline slider use its own keys
+      const panelOpen = !a11yPanel.classList.contains('hidden');
       const focused = document.activeElement;
-      if (focused && focused !== document.body && focused.matches('button, input, label, select, textarea')) {
-        if (e.key === ' ' || e.key === 'Enter') return;
-        if (focused === timelineSlider && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
-      }
-      if (e.repeat && (e.key === ' ' || e.key === 'Enter')) {
-        e.preventDefault();
-        return;
-      }
+      // Inside the open Options panel, keys work normally so it can be used from the keyboard.
+      if (panelOpen && focused && a11yPanel.contains(focused)) return;
+
+      const handled = [' ', 'Enter', 'Tab', 'Backspace', 'ArrowRight', 'ArrowLeft'];
+      if (!handled.includes(e.key)) return;
+      e.preventDefault();
+      if (focused && focused !== document.body && focused.blur) focused.blur();
+      if (e.repeat) return; // holding a key or switch down does not repeat
 
       if (e.key === ' ') {
-        e.preventDefault();
-        animateShapes();
+        toggleMusic();
       } else if (e.key === 'Enter') {
-        e.preventDefault();
+        enterPressed();
+      } else if (e.key === 'Tab') {
+        e.shiftKey ? previousSlide() : nextSlide();
+      } else if (e.key === 'ArrowRight') {
         nextSlide();
-      } else if (e.key === 'Backspace') {
-        e.preventDefault();
-        previousSlide();
-      } else if (state.mode === 'step') {
-        if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          nextSlide();
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          previousSlide();
-        }
       } else {
-        if (e.key === 'p' || e.key === 'P') {
-          e.preventDefault();
-          state.isPlaying ? pausePlayback() : startPlayback();
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          seekTo(state.currentTime + 2);
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          seekTo(state.currentTime - 2);
-        }
+        previousSlide();
       }
     });
 
-    // Space Bar Animation Options
-    const fxOptBtns = document.querySelectorAll('.fx-opt-btn');
-    fxOptBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.spaceFx = btn.getAttribute('data-fx');
-        state.fxTurn = 0;
-        fxOptBtns.forEach((b) => {
-          b.className = b === btn
-            ? 'fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition'
-            : 'fx-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition';
-        });
-        animateShapes();
-      });
-    });
-
-    /**
-     * Song length comes from the audio file itself. The last scene stays on screen until the song ends.
-     */
-    const DEFAULT_SONG_NAME = 'Circles, Squares and You';
-    const durationText = document.getElementById('durationText');
-
-    function setDuration(seconds) {
-      const lastCueStart = TIMELINE_CUES[TIMELINE_CUES.length - 1].start;
-      if (!Number.isFinite(seconds) || !(seconds > lastCueStart)) seconds = 59;
-      state.duration = seconds;
-      TIMELINE_CUES[TIMELINE_CUES.length - 1].end = seconds;
-      timelineSlider.max = seconds;
-      durationText.textContent = formatTime(seconds);
-    }
-
-    songMedia.addEventListener('loadedmetadata', () => {
-      state.hasAudio = true;
-      setDuration(songMedia.duration);
-    });
-
-    // Some browsers only learn the exact length after the song starts.
-    songMedia.addEventListener('durationchange', () => {
-      if (state.hasAudio) setDuration(songMedia.duration);
-    });
-
-    songMedia.addEventListener('ended', () => {
-      state.currentTime = state.duration;
-      pausePlayback();
-    });
-
-    // If the song file is missing (for example, only the .html was copied), run silently on the 59-second clock.
-    songMedia.addEventListener('error', () => {
-      if (!songMedia.getAttribute('src')) return;
-      state.hasAudio = false;
-      audioLabelText.textContent = 'Load Song';
-      setDuration(59);
-      showToast('Song file not found. Use Load Song to pick it.');
-    });
-
-    if (songMedia.getAttribute('src')) {
-      audioLabelText.textContent = DEFAULT_SONG_NAME;
-    }
-    // The song may have finished loading before these listeners were attached.
-    if (songMedia.readyState >= 1) {
-      state.hasAudio = true;
-      setDuration(songMedia.duration);
-    }
-
-    // Local Audio / Video File Loader
+    // =====================================================================
+    // Options panel
+    // =====================================================================
     audioFileInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      const objectURL = URL.createObjectURL(file);
-      pausePlayback();
-      songMedia.src = objectURL;
+      clearTimedMusic();
+      songMedia.pause();
+      songMedia.src = URL.createObjectURL(file);
       state.hasAudio = true;
       audioLabelText.textContent = file.name;
-      restartPresentation();
       showToast(`Loaded: ${file.name}`);
     });
 
-    // Accessibility Panel Toggles
     toggleSettingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const isHidden = a11yPanel.classList.toggle('hidden');
@@ -1382,62 +1196,60 @@
       e.stopPropagation();
       a11yPanel.classList.add('hidden');
       toggleSettingsBtn.setAttribute('aria-expanded', 'false');
+      resetInactivityTimer();
     });
 
     a11yPanel.addEventListener('click', (e) => e.stopPropagation());
 
-    // Captions Toggle
     toggleCaptionsBtn.addEventListener('click', () => {
       state.captionsEnabled = !state.captionsEnabled;
-      if (state.captionsEnabled) {
-        captionContainer.classList.remove('hidden');
-        toggleCaptionsBtn.textContent = 'ON';
-        toggleCaptionsBtn.className = 'px-4 py-2 rounded-xl font-bold text-sm bg-[#4CE666] text-black transition';
-      } else {
-        captionContainer.classList.add('hidden');
-        toggleCaptionsBtn.textContent = 'OFF';
-        toggleCaptionsBtn.className = 'px-4 py-2 rounded-xl font-bold text-sm bg-zinc-700 text-zinc-200 transition';
-      }
+      captionContainer.classList.toggle('hidden', !state.captionsEnabled);
+      toggleCaptionsBtn.textContent = state.captionsEnabled ? 'ON' : 'OFF';
+      toggleCaptionsBtn.className = state.captionsEnabled
+        ? 'px-4 py-2 rounded-xl font-bold text-sm bg-[#4CE666] text-black transition'
+        : 'px-4 py-2 rounded-xl font-bold text-sm bg-zinc-700 text-zinc-200 transition';
+      if (state.captionsEnabled) applyBubbleOutlines();
     });
 
-    // Motion Style Options
-    motionOptBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const chosen = btn.getAttribute('data-motion');
-        state.motionStyle = chosen;
-
-        stageArea.classList.remove('motion-cvi', 'motion-lively', 'motion-still');
-        stageArea.classList.add(`motion-${chosen}`);
-
-        motionOptBtns.forEach((b) => {
-          if (b === btn) {
-            b.className = 'motion-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition';
-          } else {
-            b.className = 'motion-opt-btn py-2 px-2 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition';
-          }
+    // One helper for every row of option buttons: highlight the chosen one.
+    function wireOptionRow(selector, onChoose) {
+      const buttons = document.querySelectorAll(selector);
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => {
+            const on = b === btn;
+            b.classList.toggle('bg-[#FFD600]', on);
+            b.classList.toggle('text-black', on);
+            b.classList.toggle('bg-zinc-800', !on);
+            b.classList.toggle('text-zinc-300', !on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          onChoose(btn);
         });
       });
+    }
+
+    wireOptionRow('.motion-opt-btn', (btn) => {
+      state.motionStyle = btn.dataset.motion;
+      stageArea.classList.remove('motion-cvi', 'motion-lively', 'motion-still');
+      stageArea.classList.add(`motion-${state.motionStyle}`);
     });
 
-    // Shape Size Options
-    sizeOptBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const chosen = btn.getAttribute('data-size');
-        state.shapeSize = chosen;
-
-        sizeOptBtns.forEach((b) => {
-          if (b === btn) {
-            b.className = 'size-opt-btn py-2 px-3 rounded-lg text-xs font-bold bg-[#FFD600] text-black transition';
-          } else {
-            b.className = 'size-opt-btn py-2 px-3 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-300 hover:text-white transition';
-          }
-        });
-
-        renderCue(state.activeCueIndex, true);
-      });
+    wireOptionRow('.fx-opt-btn', (btn) => {
+      state.enterFx = btn.dataset.fx;
+      state.fxTurn = 0;
+      animateShapes();
     });
 
-    // Fullscreen Toggle
+    wireOptionRow('.enter-music-btn', (btn) => {
+      state.enterMusicSeconds = parseInt(btn.dataset.seconds, 10) || 0;
+    });
+
+    wireOptionRow('.size-opt-btn', (btn) => {
+      state.shapeSize = btn.dataset.size;
+      renderCue(state.activeCueIndex, true);
+    });
+
     fullscreenBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!document.fullscreenElement) {
@@ -1449,15 +1261,13 @@
       }
     });
 
-    // Mouse & Touch Activity Listeners for Auto-Hiding UI
     ['mousemove', 'touchstart', 'pointerdown'].forEach((evt) => {
       document.addEventListener(evt, showControls, { passive: true });
     });
 
-    // Initialize Stage on Load
     window.addEventListener('DOMContentLoaded', () => {
-      renderCue(0, true);
-      requestAnimationFrame(animationLoop);
+      goToSlide(0);
+      showControls();
     });
   </script>
 </body>
