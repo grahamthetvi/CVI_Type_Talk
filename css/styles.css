@@ -1338,6 +1338,24 @@ html[dir="rtl"] .floating-toolbar {
     cursor: pointer;
 }
 
+/* Six games: one row for typing, one for picking, one for keys */
+@media (min-width: 800px) {
+    .games-menu {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        width: 100%;
+    }
+
+    .games-intro {
+        grid-column: 1 / -1;
+    }
+
+    .games-choice {
+        margin-top: 0;
+    }
+}
+
 .games-choice-title {
     display: block;
     color: #FFE600;
@@ -1530,6 +1548,114 @@ html[dir="rtl"] .floating-toolbar {
 
 .games-field:focus {
     outline: none;
+}
+
+/* Letters: one letter, as large as the space allows */
+.games-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(180px, 46vh, 460px);
+    font-weight: bold;
+    line-height: 1;
+    paint-order: stroke fill;
+}
+
+/* Arabic letters hang well below the line, so they are smaller and sit higher */
+[dir="rtl"] .games-letter {
+    font-size: clamp(140px, 32vh, 330px);
+    padding-bottom: 0.3em;
+    box-sizing: border-box;
+}
+
+.games-letter.is-right {
+    border-color: #00FF00;
+}
+
+.games-skip {
+    align-self: center;
+    color: #FFE600;
+    background: #000000;
+    border: 3px solid #FFE600;
+}
+
+/* Colors: one circle on each side */
+.games-ask {
+    font-size: clamp(30px, 5vw, 56px);
+    min-height: 1.2em;
+}
+
+.games-colors-field {
+    display: flex;
+}
+
+.games-color-side {
+    flex: 1 1 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.games-color {
+    width: min(32vw, 44vh, 380px);
+    height: min(32vw, 44vh, 380px);
+    padding: 0;
+    border: 8px solid #FFFFFF;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.games-color[hidden] {
+    display: none;
+}
+
+.games-color.is-right {
+    outline: 14px solid #FFFFFF;
+    outline-offset: 10px;
+}
+
+.games-color:focus-visible {
+    outline: 6px solid #FFFFFF;
+    outline-offset: 6px;
+}
+
+/* Catch: a circle that crosses to a ring in the middle */
+.games-pad.games-pad-row {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.games-catch-field {
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.games-catch-ring,
+.games-catch-ball {
+    position: absolute;
+    top: 50%;
+    box-sizing: border-box;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.games-catch-ring {
+    left: 50%;
+    width: 240px;
+    height: 240px;
+    border: 16px solid #FF2D2D;
+}
+
+.games-catch-ring.is-ready {
+    border-color: #00FF00;
+}
+
+.games-catch-ball {
+    width: 120px;
+    height: 120px;
+    background: #FFE600;
+    border: 8px solid #FFFFFF;
 }
 
 @media (max-height: 740px) {

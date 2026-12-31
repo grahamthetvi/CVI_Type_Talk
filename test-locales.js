@@ -49,6 +49,33 @@ if (!failed) {
     });
 }
 
+function placeholders(value, prefix, out) {
+    Object.keys(value).forEach(function (key) {
+        var item = value[key];
+        if (typeof item === 'string') out[prefix + key] = (item.match(/\{\w+\}/g) || []).sort().join(' ');
+        else if (item && !Array.isArray(item)) placeholders(item, prefix + key + '.', out);
+    });
+    return out;
+}
+
+if (!failed) {
+    var english = placeholders(loadLocale('en'), '', {});
+    LOCALES.slice(1).forEach(function (code) {
+        var other = placeholders(loadLocale(code), '', {});
+        var wrong = Object.keys(english).filter(function (key) { return english[key] !== other[key]; });
+        console.log((wrong.length ? '❌ FAIL' : '✅ PASS') + ' | ' + code + ' placeholders match en ' + wrong.join(', '));
+        if (wrong.length) failed = true;
+    });
+
+    var html = fs.readFileSync('index.html', 'utf8');
+    var used = (html.match(/data-i18n(?:-attr)?="[^"]+"/g) || []).map(function (attr) {
+        return attr.replace(/^[^"]*"(?:[\w-]+:)?/, '').replace(/"$/, '').trim();
+    });
+    var missing = used.filter(function (key) { return english[key] === undefined; });
+    console.log((missing.length ? '❌ FAIL' : '✅ PASS') + ' | index.html keys exist ' + missing.join(', '));
+    if (missing.length) failed = true;
+}
+
 if (failed) {
     process.exit(1);
 }

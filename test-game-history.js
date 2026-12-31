@@ -1,5 +1,5 @@
 /**
- * Unit tests for Pop and Arrows play history.
+ * Unit tests for game play history.
  * Run: node test-game-history.js
  */
 const fs = require('fs');
@@ -189,10 +189,123 @@ assert(bare.hits === 1 && bare.misses === 1 && bare.firstHitMs === 100, 'summary
 history.MAX_SESSIONS = 2;
 history.endSession();
 history.startSession('pop');
+history.recordPopMiss({ x: 0.1, y: 0.1, pointer: 'mouse' });
 history.endSession();
 history.startSession('arrows');
+history.recordArrowStep('up', 'key');
 history.endSession();
 assert(history.getSessions().length === 2, 'only the newest plays are kept');
+assert(history.getSessions()[0].game === 'arrows', 'the newest play is first');
+history.MAX_SESSIONS = 50;
+history.MAX_EVENTS = 400;
+
+// A game that is opened by mistake is not a play, but a long look with no answer is.
+let before = history.getSessions().length;
+history.startSession('pop');
+clock += 3000;
+history.endSession();
+assert(history.getSessions().length === before, 'a quick look is not saved');
+history.startSession('pop');
+clock += 30000;
+history.endSession();
+assert(history.getSessions().length === before + 1, 'thirty seconds without a press is saved');
+
+// Time with the tab hidden is left out.
+history.startSession('pop');
+clock += 2000;
+history.setPageHidden(true);
+clock += 600000;
+history.setPageHidden(false);
+clock += 1000;
+history.recordPopHit({ diameter: 100, pointer: 'mouse' });
+clock += 5000;
+history.recordPopHit({ diameter: 100, pointer: 'mouse' });
+summary = history.summarize(history.activeSession);
+assert(summary.firstHitMs === 3000, 'hidden time is not in the first hit');
+assert(summary.medianHitMs === 4000, 'hidden time is used once');
+assert(summary.durationMs === 8000, 'hidden time is not in the length');
+history.endSession();
+
+// Letters
+history.recordRight('key');
+history.startSession('letters');
+history.recordRight('key');
+assert(history.summarize(history.activeSession).rounds === 0, 'an answer needs a round');
+history.startRound('C');
+clock += 2000;
+history.recordRight('key');
+history.startRound('X');
+clock += 1000;
+history.recordWrong('Z');
+history.recordWrong('S');
+clock += 5000;
+history.recordRight('key');
+history.startRound('Q');
+history.recordSkip();
+history.startRound('C');
+clock += 4000;
+history.recordRight('key');
+summary = history.summarize(history.activeSession);
+assert(summary.rounds === 4 && summary.firstTry === 2, 'letters: rounds and first tries');
+assert(summary.firstTryPercent === 50, 'letters: a skip is not a first try');
+assert(summary.wrong === 2 && summary.skipped === 1, 'letters: wrong keys and skips');
+assert(summary.medianRoundMs === 4000, 'letters: a skip has no time');
+assert(summary.practice.map(function (p) { return p.item; }).join() === 'X,Q', 'letters: which need practice');
+let detail = history.formatDetail(history.activeSession);
+assert(detail.indexOf('X — 6.0s — wrong first: Z, S') !== -1, 'letters: wrong keys are listed');
+assert(detail.indexOf('Q — skipped') !== -1, 'letters: skipped line');
+assert(detail.indexOf('settingsPanel') === -1, 'letters: every label is translated');
+history.startRound('B');
+for (let i = 0; i < 12; i++) history.recordWrong('V');
+assert(history.activeSession.round.wrong.length === history.MAX_WRONG, 'letters: listed keys are capped');
+assert(history.summarize(history.activeSession).wrong === 14, 'letters: every wrong key is counted');
+assert(history.formatDetail(history.activeSession).indexOf('Not finished: B') !== -1, 'letters: open round');
+history.startSession('letters');
+assert(history.activeSession.round.item === 'B', 'an open play goes on');
+history.endSession();
+
+// Colors
+history.startSession('colors');
+history.startRound('red', 'left');
+history.recordRight('mouse');
+history.startRound('blue', 'right');
+history.recordWrong('green');
+history.recordRight('touch');
+history.startRound('yellow', 'right');
+history.recordRight('unknown');
+summary = history.summarize(history.activeSession);
+assert(summary.sides.left.firstTry === 1 && summary.sides.left.rounds === 1, 'colors: left side');
+assert(summary.sides.right.firstTry === 1 && summary.sides.right.rounds === 2, 'colors: right side');
+detail = history.formatDetail(history.activeSession);
+assert(detail.indexOf('left side 1 of 1, right side 1 of 2') !== -1, 'colors: sides line');
+assert(detail.indexOf('blue (Right)') !== -1 && detail.indexOf('wrong first: green — touch') !== -1, 'colors: names');
+assert(detail.indexOf('settingsPanel') === -1 && detail.indexOf('games.') === -1, 'colors: every label is translated');
+history.endSession();
+
+// Catch
+history.startSession('catch');
+history.recordPass({ result: 'caught', dir: 'right', early: 1, late: 0, pointer: 'key' });
+history.recordPass({ result: 'off', dir: 'left', early: 1, late: 2, pointer: 'mouse' });
+history.recordPass({ result: 'none', dir: 'left' });
+history.recordPass({ result: 'maybe', dir: 'left' });
+summary = history.summarize(history.activeSession);
+assert(summary.passes === 3 && summary.caught === 1 && summary.off === 1 && summary.none === 1, 'catch: results');
+assert(summary.caughtPercent === 33, 'catch: percent of all passes');
+assert(summary.early === 2 && summary.late === 2, 'catch: early and late presses');
+assert(summary.dirs.right.caught === 1 && summary.dirs.left.passes === 2, 'catch: directions');
+assert(history.formatSessionLabel(history.activeSession).indexOf('caught 1 of 3') !== -1, 'catch: label');
+assert(history.formatDetail(history.activeSession).indexOf('settingsPanel') === -1, 'catch: every label is translated');
+
+// Another tab saved a play while this one was open.
+const mine = history.activeSession;
+storage[history.STORAGE_KEY] = JSON.stringify({ version: 1, sessions: [
+    { id: 'other', game: 'pop', startedAt: mine.startedAt - 10, endedAt: mine.startedAt, studentName: '', events: [{ kind: 'miss', at: 1 }] }
+] });
+history._onStorage({ key: history.STORAGE_KEY });
+history.recordPass({ result: 'none', dir: 'right' });
+const both = JSON.parse(storage[history.STORAGE_KEY]).sessions;
+assert(both.length === 2 && both[0].id === mine.id && both[1].id === 'other', 'both tabs are kept');
+history.endSession();
 
 history.startSession('pop');
 history.recordPopHit({ diameter: 80, x: 0.3, y: 0.3, pointer: 'key' });

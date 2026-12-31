@@ -3,8 +3,29 @@
  * Drive: type a vehicle word and steer it.
  * Pop: click one large target.
  * Arrows: move with the arrow keys.
+ * Letters, Colors, and Catch live in their own files (games-letters.js, games-colors.js,
+ * games-catch.js). This file opens them and passes them keys, clicks, and frames.
  */
 var CVIGames = {
+    /** Every game: its screen, the element that takes focus, its name, and its frame loop. */
+    GAMES: {
+        drive: { screen: 'games-drive', focus: 'games-drive', title: 'games.menuDrive', loop: true },
+        pop: { screen: 'games-pop', focus: 'games-pop-field', title: 'games.menuPop', loop: true },
+        arrows: { screen: 'games-arrows', focus: 'games-arrow-field', title: 'games.menuArrows', loop: false },
+        letters: { screen: 'games-letters', focus: 'games-letters', title: 'games.menuLetters', loop: false },
+        colors: { screen: 'games-colors', focus: 'games-colors', title: 'games.menuColors', loop: false },
+        'catch': { screen: 'games-catch', focus: 'games-catch', title: 'games.menuCatch', loop: true }
+    },
+
+    /**
+     * After a target is hit it moves away at once. A press this soon after is the end of the
+     * same click (a double-click or a tremor), not a try at the new place, so it is ignored.
+     */
+    SETTLE_MS: 400,
+
+    /** Pause on a right answer before the next one appears. */
+    NEXT_MS: 1000,
+
     ALIASES: {
         car: ['car', 'coche', 'carro', 'auto', 'voiture', 'automobile', 'سيارة'],
         truck: ['truck', 'camion', 'camioneta', 'pickup', 'شاحنة'],
@@ -209,6 +230,10 @@ var CVIGames = {
                 event.preventDefault();
                 self._popHit(event);
             });
+            // Screen readers and switch software press the button without a pointer.
+            pop.addEventListener('click', function (event) {
+                if (event.detail === 0) self._popHit(null, 'unknown');
+            });
         }
 
         var popField = document.getElementById('games-pop-field');
@@ -219,6 +244,41 @@ var CVIGames = {
                 self._popMiss(event);
             });
         }
+
+        ['letters', 'colors', 'catch'].forEach(function (id) {
+            var game = self._module(id);
+            if (game) game.init();
+        });
+    },
+
+    /** The game object for Letters, Colors, or Catch. Drive, Pop, and Arrows are in this file. */
+    _module: function (id) {
+        if (id === 'letters' && typeof CVILettersGame !== 'undefined') return CVILettersGame;
+        if (id === 'colors' && typeof CVIColorsGame !== 'undefined') return CVIColorsGame;
+        if (id === 'catch' && typeof CVICatchGame !== 'undefined') return CVICatchGame;
+        return null;
+    },
+
+    /** Leave the game on screen: save its record and stop its timers. */
+    _leaveGame: function () {
+        this._finishGameTracking();
+        var game = this._module(this.mode);
+        if (game) game.stop();
+        this.mode = null;
+        this._stopLoop();
+    },
+
+    /** Items in random order, each used once before any is used again, never twice in a row. */
+    shuffled: function (items, last) {
+        var list = items.slice();
+        for (var i = list.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var held = list[i];
+            list[i] = list[j];
+            list[j] = held;
+        }
+        if (list.length > 1 && list[0] === last) list.push(list.shift());
+        return list;
     },
 
     isOpen: function () {
@@ -240,9 +300,7 @@ var CVIGames = {
 
     close: function () {
         if (!this.isOpen()) return;
-        this._finishGameTracking();
-        this.mode = null;
-        this._stopLoop();
+        this._leaveGame();
         var overlay = document.getElementById('games-overlay');
         if (overlay) {
             overlay.hidden = true;
@@ -256,30 +314,30 @@ var CVIGames = {
     },
 
     showMenu: function () {
-        this._finishGameTracking();
-        this.mode = null;
-        this._stopLoop();
+        var played = this.mode;
+        this._leaveGame();
         this._showOnly('menu');
         this._syncChrome();
-        var first = document.getElementById('games-choice-drive');
-        if (first) first.focus();
+        // Back on the game that was just played, or on the first one
+        var choice = document.getElementById('games-choice-' + (played || 'drive'));
+        if (choice) choice.focus();
     },
 
     start: function (id) {
-        if (id !== 'drive' && id !== 'pop' && id !== 'arrows') return;
+        if (!Object.prototype.hasOwnProperty.call(this.GAMES, id)) return;
+        var info = this.GAMES[id];
         this.mode = id;
         this._showOnly(id);
         this._syncChrome();
+        this._trackGame(id);
         if (id === 'drive') this._resetDrive();
         else if (id === 'pop') this._resetPop();
-        else this._resetArrows();
-        this._trackGame(id);
-        if (id === 'drive' || id === 'pop') this._startLoop();
+        else if (id === 'arrows') this._resetArrows();
+        else this._module(id).start();
+        if (info.loop) this._startLoop();
         else this._stopLoop();
-        var nameKey = id === 'drive' ? 'games.menuDrive' : id === 'pop' ? 'games.menuPop' : 'games.menuArrows';
-        this._speak(this._t(nameKey));
-        var focusId = id === 'drive' ? 'games-drive' : id === 'pop' ? 'games-pop-field' : 'games-arrow-field';
-        var focusEl = document.getElementById(focusId);
+        this._speak(this._t(info.title));
+        var focusEl = document.getElementById(info.focus);
         if (focusEl) focusEl.focus();
     },
 
@@ -441,6 +499,13 @@ var CVIGames = {
             return;
         }
 
+        if (this.mode === 'letters' && key.length === 1) {
+            event.preventDefault();
+            event.stopPropagation();
+            this._module('letters').press(key);
+            return;
+        }
+
         event.stopPropagation();
     },
 
@@ -478,7 +543,8 @@ var CVIGames = {
                 return;
             }
         }
-        if (this.mode === 'drive') this._submitWord();
+        var game = this._module(this.mode);
+        if (game) game.action(target);
     },
 
     _onOverlayClick: function (event) {
@@ -504,7 +570,14 @@ var CVIGames = {
 
     _onDir: function (dir, input) {
         if (dir !== 'left' && dir !== 'right' && dir !== 'up' && dir !== 'down') return;
-        if (this.mode !== 'drive' && this.mode !== 'arrows') return;
+        if (this.mode !== 'drive' && this.mode !== 'arrows') {
+            var game = this._module(this.mode);
+            if (game) {
+                this._flashPad(dir);
+                game.direction(dir);
+            }
+            return;
+        }
         this._flashPad(dir);
         if (this.mode === 'drive') {
             if (dir === 'left') this._setLane(this.drive.lane - 1);
@@ -523,8 +596,14 @@ var CVIGames = {
     _trackGame: function (id) {
         var history = this._history();
         if (!history) return;
-        if (id === 'pop' || id === 'arrows') history.startSession(id);
+        if (history.isTracked(id)) history.startSession(id);
         else history.endSession();
+    },
+
+    /** The browser brought this page back with a game still on screen. */
+    resumeTracking: function () {
+        if (!this.isOpen() || !this.mode) return;
+        this.start(this.mode);
     },
 
     _finishGameTracking: function () {
@@ -533,8 +612,7 @@ var CVIGames = {
     },
 
     _flashPad: function (dir) {
-        var rootId = this.mode === 'drive' ? 'games-drive' : 'games-arrows';
-        var root = document.getElementById(rootId);
+        var root = document.getElementById(this.GAMES[this.mode].screen);
         if (!root) return;
         var btn = root.querySelector('.games-pad-btn[data-dir="' + dir + '"]');
         if (!btn) return;
@@ -545,28 +623,18 @@ var CVIGames = {
     },
 
     _showOnly: function (which) {
-        var map = {
-            menu: 'games-menu',
-            drive: 'games-drive',
-            pop: 'games-pop',
-            arrows: 'games-arrows'
-        };
-        var ids = ['games-menu', 'games-drive', 'games-pop', 'games-arrows'];
-        var visible = map[which] || map.menu;
-        for (var i = 0; i < ids.length; i++) {
-            var el = document.getElementById(ids[i]);
-            if (!el) continue;
-            el.hidden = ids[i] !== visible;
+        var menu = document.getElementById('games-menu');
+        if (menu) menu.hidden = which !== 'menu';
+        for (var id in this.GAMES) {
+            var el = document.getElementById(this.GAMES[id].screen);
+            if (el) el.hidden = id !== which;
         }
     },
 
     _syncChrome: function () {
         var title = document.getElementById('games-title');
         var back = document.getElementById('games-back');
-        var titleKey = 'games.title';
-        if (this.mode === 'drive') titleKey = 'games.menuDrive';
-        else if (this.mode === 'pop') titleKey = 'games.menuPop';
-        else if (this.mode === 'arrows') titleKey = 'games.menuArrows';
+        var titleKey = this.mode ? this.GAMES[this.mode].title : 'games.title';
         if (title) title.textContent = this._t(titleKey);
         if (!back) return;
         if (this.mode) {
@@ -590,6 +658,8 @@ var CVIGames = {
             this._setText('games-pop-status', this._t('games.popCount', { count: this.pop.count }));
         } else if (this.mode === 'arrows' && this.arrow) {
             this._setText('games-arrow-status', this._t('games.arrowCount', { count: this.arrow.reached }));
+        } else if (this._module(this.mode)) {
+            this._module(this.mode).render();
         }
     },
 
@@ -614,13 +684,14 @@ var CVIGames = {
     _restoreFocus: function () {
         var el = this._returnFocus;
         this._returnFocus = null;
-        if (el && typeof el.focus === 'function' && document.contains(el) && el.offsetParent !== null) {
-            el.focus();
-            return;
-        }
+        // The toolbar button that opened the games would catch the student's next Space.
         if (typeof CVIApp !== 'undefined' && CVIApp.started) {
             var typed = document.getElementById('text-display');
             if (typed) typed.focus();
+            return;
+        }
+        if (el && typeof el.focus === 'function' && document.contains(el) && el.offsetParent !== null) {
+            el.focus();
             return;
         }
         var start = document.getElementById('start-button');
@@ -633,7 +704,7 @@ var CVIGames = {
         this._lastTs = 0;
         var tick = function (ts) {
             self._raf = requestAnimationFrame(tick);
-            if (!self.isOpen() || (self.mode !== 'drive' && self.mode !== 'pop')) {
+            if (!self.isOpen() || !self.mode || !self.GAMES[self.mode].loop) {
                 self._stopLoop();
                 return;
             }
@@ -643,6 +714,7 @@ var CVIGames = {
             if (dt > 0.05) dt = 0.05;
             if (self.mode === 'drive') self._tickDrive(dt);
             else if (self.mode === 'pop') self._tickPop(dt);
+            else self._module(self.mode).tick(dt);
         };
         this._raf = requestAnimationFrame(tick);
     },
@@ -713,6 +785,7 @@ var CVIGames = {
         var raw = this.drive.buffer.trim();
         if (!raw) return;
         var id = this.vehicleForWord(raw);
+        if (typeof CVITypingHistory !== 'undefined') CVITypingHistory.recordGameWord(raw, 'drive');
         this.drive.buffer = '';
         if (!id) {
             this._renderTyped();
@@ -871,7 +944,8 @@ var CVIGames = {
             vy: 0,
             padX: 0.2,
             padY: 0.2,
-            drift: false
+            drift: false,
+            hitAt: 0
         };
         var target = document.getElementById('games-pop-target');
         if (target) target.setAttribute('aria-label', this._t('games.popTargetAria'));
@@ -959,8 +1033,14 @@ var CVIGames = {
         };
     },
 
-    _popHit: function (event) {
-        if (this.mode !== 'pop' || !this.pop) return;
+    /** True while a pointer press still belongs to the click that made the last hit. */
+    _popSettling: function (event) {
+        return !!event && Date.now() - this.pop.hitAt < this.SETTLE_MS;
+    },
+
+    _popHit: function (event, pointer) {
+        if (this.mode !== 'pop' || !this.pop || this._popSettling(event)) return;
+        this.pop.hitAt = Date.now();
         var history = this._history();
         if (history) {
             var point = this._popPoint(event);
@@ -969,7 +1049,7 @@ var CVIGames = {
                 moving: !!this.pop.drift,
                 x: point ? point.x : this.pop.x,
                 y: point ? point.y : this.pop.y,
-                pointer: this._popPointer(event)
+                pointer: pointer || this._popPointer(event)
             });
         }
         this.pop.count += 1;
@@ -979,7 +1059,7 @@ var CVIGames = {
     },
 
     _popMiss: function (event) {
-        if (this.mode !== 'pop' || !this.pop || !event) return;
+        if (this.mode !== 'pop' || !this.pop || !event || this._popSettling(event)) return;
         var point = this._popPoint(event);
         var history = this._history();
         if (!history) return;
