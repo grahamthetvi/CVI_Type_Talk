@@ -9,6 +9,7 @@ const CVIDisplay = {
     currentText: '',
     maxVisibleLines: 5,
     targetWord: '', // For Teacher Mode
+    _recordedLine: '', // Line text when its last word was recorded
 
     init() {
         this.displayEl = document.getElementById('text-display');
@@ -16,6 +17,7 @@ const CVIDisplay = {
         this.lines = [];
         this.currentText = '';
         this.targetWord = '';
+        this._recordedLine = '';
         this._render();
     },
 
@@ -27,6 +29,8 @@ const CVIDisplay = {
         if (this.currentText.trim().length > 0) {
             this.commitLine();
         }
+        // A leftover space would shift every letter of the target word by one
+        this.currentText = '';
         // Keep letters only so targets remain completable with the keyboard
         var sanitized = String(word || '').replace(/[^\p{L}]/gu, '');
         if (!sanitized) {
@@ -87,7 +91,7 @@ const CVIDisplay = {
         this._render();
         if (word) {
             this._updateStatus(CVII18n.t('statusBar.youTyped', { word: word }));
-            this._recordWord(word);
+            this._recordLineWord(word);
         }
         return word;
     },
@@ -97,6 +101,10 @@ const CVIDisplay = {
      */
     commitLine() {
         const lastWord = this.getCurrentWord();
+        // A Teacher Mode word that was left before the end is not a word the student typed
+        const unfinishedTarget = !!this.targetWord && this.currentText !== this.targetWord;
+        if (lastWord && !unfinishedTarget) this._recordLineWord(lastWord);
+        this._recordedLine = '';
         // Skip empty lines so blank Enter presses don't fill the visible line slots
         if (this.currentText.length > 0) {
             this.lines.push(this.currentText);
@@ -105,11 +113,21 @@ const CVIDisplay = {
         this._render();
         if (lastWord) {
             this._updateStatus(CVII18n.t('statusBar.youTyped', { word: lastWord }));
-            this._recordWord(lastWord);
         } else {
             this._updateStatus(CVII18n.t('statusBar.newLine'));
         }
         return lastWord;
+    },
+
+    /**
+     * Record the last word of the current line once. Space and then Enter, or deleting
+     * and retyping the space, finish the same word again and must not count it twice.
+     */
+    _recordLineWord(word) {
+        var line = this.currentText.trim();
+        if (line === this._recordedLine) return;
+        this._recordedLine = line;
+        this._recordWord(word);
     },
 
     /**
@@ -236,6 +254,7 @@ const CVIDisplay = {
         this.lines = [];
         this.currentText = '';
         this.targetWord = '';
+        this._recordedLine = '';
         if (typeof CVIKeyboard !== 'undefined') {
             CVIKeyboard._teacherCommitPending = false;
         }

@@ -13,10 +13,17 @@ const CVITypingHistory = {
     init() {
         this._load();
         this._finalizeOrphanedSessions();
+        if (typeof window !== 'undefined' && window.addEventListener) {
+            var self = this;
+            window.addEventListener('storage', function (event) {
+                self._onStorage(event);
+            });
+        }
     },
 
     /**
-     * Begin a new typing session (called when keyboard is enabled).
+     * Begin a new typing session (called when typing starts). It joins the saved list
+     * with its first word, so opening the app and leaving does not push out real sessions.
      */
     startSession() {
         if (this.activeSession) return;
@@ -34,9 +41,41 @@ const CVITypingHistory = {
             words: [],
             summary: null
         };
+    },
+
+    /** Put the active session at the top of the saved list, once. */
+    _keepActiveSession() {
+        if (this.sessions.indexOf(this.activeSession) !== -1) return;
         this.sessions.unshift(this.activeSession);
         this._pruneSessions();
-        this._save();
+    },
+
+    /**
+     * The student name was saved in Settings. A session that has no name yet takes it.
+     * A different name is a different student, so that student gets a new session.
+     */
+    applyStudentName(name) {
+        var session = this.activeSession;
+        var next = String(name || '').trim();
+        if (!session || next === String(session.studentName || '').trim()) return;
+        var keyboard = typeof CVIKeyboard !== 'undefined' ? CVIKeyboard : null;
+        var typed = session.words.length > 0 || !!(keyboard && keyboard.letterCount > 0);
+        if (typed && session.studentName && keyboard) {
+            keyboard.restartSession();
+            return;
+        }
+        session.studentName = next;
+        if (session.words.length > 0) this._save();
+    },
+
+    /**
+     * Record a word typed in a game. It has no WPM or LPM, because steering and playing
+     * are not typing time.
+     */
+    recordGameWord(word, game) {
+        if (!word || !word.trim()) return;
+        if (!this.activeSession) this.startSession();
+        this._addWord({ word: word.trim(), at: Date.now(), game: game });
     },
 
     /**
@@ -45,13 +84,17 @@ const CVITypingHistory = {
     recordWord(word, metrics) {
         if (!this.activeSession || !word || !word.trim()) return;
 
-        this.activeSession.words.push({
+        this._addWord({
             word: word.trim(),
             at: Date.now(),
             wpm: metrics && metrics.wpm != null ? metrics.wpm : 0,
             lpm: metrics && metrics.lpm != null ? metrics.lpm : 0
         });
+    },
 
+    _addWord(entry) {
+        this.activeSession.words.push(entry);
+        this._keepActiveSession();
         this._save();
         if (typeof CVISettings !== 'undefined' && CVISettings.refreshWordHistoryIfOpen) {
             CVISettings.refreshWordHistoryIfOpen();
@@ -65,6 +108,12 @@ const CVITypingHistory = {
         if (!this.activeSession) return;
 
         var session = this.activeSession;
+        // Letters without a finished word still count as a session worth reviewing
+        if (session.words.length === 0 && !(metrics && metrics.letterCount > 0)) {
+            this.activeSession = null;
+            return;
+        }
+        this._keepActiveSession();
         session.endedAt = Date.now();
         session.summary = {
             wordCount: session.words.length,
@@ -125,6 +174,29 @@ const CVITypingHistory = {
         }
     },
 
+    /**
+     * Another tab saved or cleared the history. Take its list and keep this tab's own
+     * session in it, so the next save here does not erase the other tab's words.
+     */
+    _onStorage(event) {
+        if (event.key !== this.STORAGE_KEY && event.key !== null) return;
+        var own = this.activeSession;
+        var saved = own && this.sessions.indexOf(own) !== -1;
+        this._load();
+        this.activeSession = own;
+        if (own && saved) {
+            if (this.sessions.length === 0) own.words = [];
+            this.sessions = this.sessions.filter(function (s) { return s.id !== own.id; });
+            if (own.words.length > 0) {
+                this.sessions.push(own);
+                this.sessions.sort(function (a, b) { return b.startedAt - a.startedAt; });
+            }
+        }
+        if (typeof CVISettings !== 'undefined' && CVISettings.refreshWordHistoryIfOpen) {
+            CVISettings.refreshWordHistoryIfOpen();
+        }
+    },
+
     _save() {
         try {
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify({
@@ -150,10 +222,11 @@ const CVITypingHistory = {
             session.endedAt = session.words.length > 0
                 ? session.words[session.words.length - 1].at
                 : session.startedAt;
-            var lastWord = session.words.length > 0 ? session.words[session.words.length - 1] : null;
+            var typed = session.words.filter(function (w) { return w.wpm != null; });
+            var lastWord = typed.length > 0 ? typed[typed.length - 1] : null;
             session.summary = {
                 wordCount: session.words.length,
-                letterCount: 0,
+                letterCount: typed.reduce(function (sum, w) { return sum + w.word.length; }, 0),
                 durationMs: session.endedAt - session.startedAt,
                 finalWpm: lastWord ? lastWord.wpm : 0,
                 finalLpm: lastWord ? lastWord.lpm : 0
@@ -174,6 +247,13 @@ const CVITypingHistory = {
     },
 
     formatWordLine(entry) {
+        if (entry.game && typeof CVII18n !== 'undefined' && CVII18n.t) {
+            return CVII18n.t('settingsPanel.labelsAndControls.historyGameWordLine', {
+                time: this._formatTime(entry.at),
+                word: entry.word,
+                game: CVII18n.t('games.menuDrive')
+            });
+        }
         if (typeof CVII18n !== 'undefined' && CVII18n.t) {
             return CVII18n.t('settingsPanel.labelsAndControls.historyWordLine', {
                 time: this._formatTime(entry.at),

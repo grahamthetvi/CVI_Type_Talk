@@ -17,8 +17,8 @@ const CVIApp = {
             if (typeof CVISpeech !== 'undefined' && CVISpeech.refreshVoice) {
                 await CVISpeech.refreshVoice();
             }
-            if (typeof CVIImages !== 'undefined' && CVIImages._showDefault) {
-                CVIImages._showDefault();
+            if (typeof CVIImages !== 'undefined' && CVIImages.imageEl) {
+                CVIImages.hideImage();
             }
         }
 
@@ -172,15 +172,15 @@ const CVIApp = {
             if (document.hidden) {
                 CVISpeech.stop();
             }
+            CVIKeyboard.setPageHidden(document.hidden);
+            if (typeof CVIGameHistory !== 'undefined') {
+                CVIGameHistory.setPageHidden(document.hidden);
+            }
         });
 
         function finalizeTypingSession() {
             if (typeof CVITypingHistory === 'undefined' || !CVITypingHistory.activeSession) return;
-            CVITypingHistory.endSession({
-                wpm: CVIKeyboard.getWPM(),
-                lpm: CVIKeyboard.getLPM(),
-                letterCount: CVIKeyboard.letterCount
-            });
+            CVITypingHistory.endSession(CVIKeyboard.getSessionMetrics());
         }
 
         function onPageLeave() {
@@ -191,8 +191,16 @@ const CVIApp = {
             }
         }
 
+        // pagehide only: beforeunload also fires when the page then stays open,
+        // and every word typed after that would be lost.
         window.addEventListener('pagehide', onPageLeave);
-        window.addEventListener('beforeunload', finalizeTypingSession);
+
+        // Back and Forward can bring this page back as it was. Open new records for it.
+        window.addEventListener('pageshow', function (event) {
+            if (!event.persisted) return;
+            if (CVIApp.started) CVIKeyboard.restartSession();
+            if (typeof CVIGames !== 'undefined') CVIGames.resumeTracking();
+        });
 
         // ── Image Lightbox ────────────────────────────────────────────────
         // Clicking the image opens a near-fullscreen expanded view.

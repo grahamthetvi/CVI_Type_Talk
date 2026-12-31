@@ -12,9 +12,38 @@ Open the live site (or run locally as below). The first screen explains keyboard
 
 ## Skill games
 
-**Play** on the first screen or the toolbar (also **Ctrl+Shift+G**) opens three short games. **Drive** listens for a vehicle word — car, truck, van, or SUV, plus the same idea in Spanish, French, and Arabic — and puts that vehicle on a simple road. Arrow keys or a click steer it. **Pop** is one large circle to click. **Arrows** moves a circle with the arrow keys onto a red ring. The games use the same high-contrast colors as the typer and do not load photos from the web.
+**Play** on the first screen or the toolbar (also **Ctrl+Shift+G**) opens six short games. They use the same high-contrast colors as the typer and do not load photos from the web.
 
-Pop and Arrows plays are saved in this browser for a teacher to review under **Game History** in Settings. Each Pop click is stored as a hit or a miss, with the time, the place in the play area, and whether the pointer was a mouse, touch, pen, or the keyboard. Each Arrows press is stored with its direction, and each goal stores how many presses it took. The record stays on the device, with the student name from Settings. Drive stays in the typing history.
+| Game | What the student does | Input |
+| --- | --- | --- |
+| **Drive** | Types a vehicle word (car, truck, van, or SUV, plus the same idea in Spanish, French, and Arabic) and steers that vehicle on a simple road. | Typing, arrow keys, or a click |
+| **Letters** | Finds the key for one very large letter. A wrong key gets the same finger hint as Teacher Mode. Every letter comes up once before any repeats. **Skip this letter** moves on. | Typing |
+| **Pop** | Clicks one large circle. | Mouse or touch |
+| **Colors** | Hears a color and picks it from two circles, one on each side. The right answer is on each side equally often. Red and green are never paired. | Mouse, touch, or the left and right arrow keys |
+| **Arrows** | Moves a circle onto a red ring. | Arrow keys |
+| **Catch** | Presses when a slow circle is in the ring. The up and down arrows change the speed. One button is enough, so a switch that sends Space or Enter works. After three trips with no press it waits. | Space, Enter, or a click anywhere |
+
+Letters uses the font, colors, and outline from **Text Appearance** in Settings.
+
+## What is recorded
+
+Everything stays in this browser, with the student name from Settings. A teacher can review it in Settings.
+
+**Typing** (Session Word History and Past Sessions) lists every finished word with the time, WPM, and LPM.
+
+- WPM and LPM are averages for the session so far. The clock runs only while the typing area is active and stops at the latest key press. Games, Settings, an enlarged photo, a hidden tab, and an idle screen are left out.
+- A word counts once, even with Space and then Enter. A Teacher Mode word that was left unfinished does not count. A held key counts as one letter.
+- Words typed in Drive are listed with the game's name and no speed.
+- Saving a different student name in Settings starts a new session for that student. A name saved for a session that has none is added to it.
+
+**Game History** lists each play of the other five games: the totals first, then each event with its time.
+
+- **Pop**: each hit and miss, the place, and mouse, touch, pen, or keyboard. The second half of a double-click (within 0.4 seconds of a hit) is ignored.
+- **Arrows**: each press with its direction, and the presses and time for each goal.
+- **Letters** and **Colors**: the time to the right answer, each wrong choice before it, the share that were right on the first try, and which letters or colors need more practice. Colors also compares the left and right sides.
+- **Catch**: circles caught, presses that were too early or too late, and trips with no press, for each direction.
+
+Time with the tab hidden is left out. A game that is opened and left within ten seconds without any input is not saved.
 
 ## Tech stack
 
@@ -35,7 +64,7 @@ Then open the URL the tool prints (often `http://localhost:3000`).
 
 ## Tests
 
-Profanity-filter logic, the local English word dictionary, locale key-tree parity, skill games, and game-history recording are covered by small Node scripts:
+Profanity-filter logic, the local English word dictionary, locale parity, typing speed and history, skill games, and game-history recording are covered by small Node scripts:
 
 ```bash
 node run-tests.js
@@ -63,7 +92,7 @@ Profanity filtering uses a bundled list generated from [LDNOOBWV2](https://githu
 
 Optional **background removal** uses [@imgly/background-removal](https://github.com/imgly/background-removal-js) loaded from **jsDelivr**; the model downloads client-side on first use (on the order of tens of megabytes) and is cached by the browser.
 
-Speech uses each visitor’s **local text-to-speech voices** (browser-dependent) matching the selected UI language when a voice is installed. Settings, one-time consent, typing sessions (`cvi-typing-sessions`), and Pop / Arrows plays (`cvi-game-sessions`) are stored in **`localStorage`** on the user’s device only. Nothing from those records is uploaded.
+Speech uses each visitor’s **local text-to-speech voices** (browser-dependent) matching the selected UI language when a voice is installed. Settings, one-time consent, typing sessions (`cvi-typing-sessions`), and game plays (`cvi-game-sessions`) are stored in **`localStorage`** on the user’s device only. Nothing from those records is uploaded.
 
 ## License
 

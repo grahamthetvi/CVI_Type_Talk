@@ -356,9 +356,7 @@ const CVISettings = {
                     CVIKeyboard.enable();
                 }
             }
-            if (this._guideReturnFocus && this._guideReturnFocus.focus) {
-                this._guideReturnFocus.focus();
-            }
+            this._returnFocus(this._guideReturnFocus);
             this._announceToScreenReader(CVII18n.t('screenReaderAnnouncements.settingsGuideClosed'));
         }
         this._guideMode = null;
@@ -408,14 +406,21 @@ const CVISettings = {
                 }
             }
 
-            // Restore focus to the element that opened the panel
-            if (this.previousFocus && this.previousFocus.focus) {
-                this.previousFocus.focus();
-            }
+            this._returnFocus(this.previousFocus);
 
             // Announce to screen readers
             this._announceToScreenReader(CVII18n.t('screenReaderAnnouncements.settingsPanelClosed'));
         }
+    },
+
+    /**
+     * After a dialog closes, go back to the typing area once the app has started. Leaving
+     * focus on the toolbar would let the student's next Space or Enter open it again.
+     */
+    _returnFocus(opener) {
+        var started = typeof CVIApp !== 'undefined' && CVIApp.started;
+        var el = started ? document.getElementById('text-display') : opener;
+        if (el && el.focus) el.focus();
     },
 
     /**
@@ -761,6 +766,10 @@ const CVISettings = {
             CVIWordDictionary.refreshExtras();
         }
 
+        if (typeof CVITypingHistory !== 'undefined' && CVITypingHistory.applyStudentName) {
+            CVITypingHistory.applyStudentName(this.current.studentName);
+        }
+
         // Re-color words already on screen, and paint or clear a full-screen color.
         if (typeof CVIDisplay !== 'undefined' && CVIDisplay.displayEl && CVIDisplay._render) {
             CVIDisplay._render();
@@ -900,7 +909,9 @@ const CVISettings = {
             return s.id === sessionId;
         });
         if (!session || !session.words.length) {
-            detailEl.textContent = CVII18n.t('settingsPanel.labelsAndControls.pastSessionDetailPlaceholder');
+            detailEl.textContent = CVII18n.t(session
+                ? 'settingsPanel.labelsAndControls.historyTextareaPlaceholder'
+                : 'settingsPanel.labelsAndControls.pastSessionDetailPlaceholder');
             return;
         }
 
@@ -923,13 +934,10 @@ const CVISettings = {
             clearBtn.addEventListener('click', function () {
                 if (confirm(CVII18n.t('browserDialogs.clearTypingHistoryConfirm'))) {
                     CVITypingHistory.clearAll();
-                    if (CVIKeyboard) {
-                        CVIKeyboard.sessionStartTime = Date.now();
-                        CVIKeyboard.letterCount = 0;
-                        CVIKeyboard.wordCount = 0;
-                        if (CVIKeyboard.enabled) {
-                            CVITypingHistory.startSession();
-                        }
+                    if (CVIKeyboard) CVIKeyboard.resetSpeed();
+                    // Typing is always off while Settings is open, so ask the app instead
+                    if (typeof CVIApp !== 'undefined' && CVIApp.started) {
+                        CVITypingHistory.startSession();
                     }
                     self._populateWordHistory();
                     self._populatePastSessions();

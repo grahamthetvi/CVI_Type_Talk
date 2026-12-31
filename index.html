@@ -170,7 +170,7 @@
                 </div>
                 <div class="guide-section">
                     <h3 data-i18n="settingsGuideModal.sectionGamesTitle">🎮 Skill Games</h3>
-                    <p data-i18n="settingsGuideModal.sectionGamesBody">Open Play to practice the mouse and the arrow keys. In Drive, type car, truck, van, or SUV and that vehicle drives on the road. Pop and Arrows plays are saved in this browser under Game History in Settings.</p>
+                    <p data-i18n="settingsGuideModal.sectionGamesBody">Open Play to practice typing, colors, the mouse, and the arrow keys. In Drive, type car, truck, van, or SUV and that vehicle drives on the road. Letters asks for one key at a time, Colors asks the student to pick a color on the left or right, and Catch needs only one button. Plays are saved in this browser under Game History in Settings.</p>
                 </div>
                 <div class="guide-section">
                     <h3 data-i18n="settingsGuideModal.sectionSessionHistoryTitle">📋 Session Word History</h3>
@@ -511,10 +511,10 @@
                 </div>
             </section>
 
-            <!-- Pop and Arrows plays -->
+            <!-- Game plays -->
             <section class="settings-section">
                 <h3 data-i18n="settingsPanel.sectionHeadings.gameHistory">Game History</h3>
-                <p class="setting-note" data-i18n="settingsPanel.labelsAndControls.gameHistoryNote">Pop (mouse) and Arrows plays saved in this browser, with the student name from Settings. Each hit and miss records the time and the place. Each goal records the presses and the directions.</p>
+                <p class="setting-note" data-i18n="settingsPanel.labelsAndControls.gameHistoryNote">Game plays saved in this browser, with the student name from Settings. Each play lists its totals first, then every hit, miss, answer, or press with the time. Words typed in Drive are in the session word history.</p>
                 <div class="setting-row full-width">
                     <label for="game-session-select" data-i18n="settingsPanel.labelsAndControls.gameHistoryLabel">Select a play:</label>
                     <select id="game-session-select" style="flex: 1; max-width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #666; background-color: #333; color: #FFF; font-size: 16px;"></select>
@@ -582,7 +582,7 @@
         </div>
     </div>
 
-    <!-- Skill games: typing a vehicle, mouse targets, arrow keys -->
+    <!-- Skill games: typing, mouse targets, arrow keys, colors, one-button timing -->
     <div id="games-overlay" class="games-overlay" role="dialog" aria-modal="true" aria-labelledby="games-title" hidden>
         <div class="games-shell">
             <header class="games-header">
@@ -591,18 +591,30 @@
             </header>
 
             <div id="games-menu" class="games-menu">
-                <p id="games-intro" class="games-intro" data-i18n="games.intro">Short games for typing, the mouse, and the arrow keys.</p>
+                <p id="games-intro" class="games-intro" data-i18n="games.intro">Short games for typing, colors, the mouse, and one-button timing.</p>
                 <button type="button" class="games-choice" id="games-choice-drive" data-game="drive">
                     <span class="games-choice-title" data-i18n="games.menuDrive">Drive</span>
                     <span class="games-choice-help" data-i18n="games.menuDriveHelp">Type a vehicle and steer it.</span>
+                </button>
+                <button type="button" class="games-choice" id="games-choice-letters" data-game="letters">
+                    <span class="games-choice-title" data-i18n="games.menuLetters">Letters</span>
+                    <span class="games-choice-help" data-i18n="games.menuLettersHelp">Find the key for the big letter.</span>
                 </button>
                 <button type="button" class="games-choice" id="games-choice-pop" data-game="pop">
                     <span class="games-choice-title" data-i18n="games.menuPop">Pop</span>
                     <span class="games-choice-help" data-i18n="games.menuPopHelp">Click the bright circle.</span>
                 </button>
+                <button type="button" class="games-choice" id="games-choice-colors" data-game="colors">
+                    <span class="games-choice-title" data-i18n="games.menuColors">Colors</span>
+                    <span class="games-choice-help" data-i18n="games.menuColorsHelp">Pick the color you hear.</span>
+                </button>
                 <button type="button" class="games-choice" id="games-choice-arrows" data-game="arrows">
                     <span class="games-choice-title" data-i18n="games.menuArrows">Arrows</span>
                     <span class="games-choice-help" data-i18n="games.menuArrowsHelp">Move with the arrow keys.</span>
+                </button>
+                <button type="button" class="games-choice" id="games-choice-catch" data-game="catch">
+                    <span class="games-choice-title" data-i18n="games.menuCatch">Catch</span>
+                    <span class="games-choice-help" data-i18n="games.menuCatchHelp">Press Space when the circle is in the ring.</span>
                 </button>
             </div>
 
@@ -653,6 +665,35 @@
                     </div>
                 </div>
             </div>
+
+            <div id="games-letters" class="games-screen" tabindex="-1" hidden>
+                <p class="games-prompt" data-i18n="games.lettersHelp">Press this letter.</p>
+                <p id="games-letters-status" class="games-status" aria-live="polite"></p>
+                <div id="games-letter" class="games-field games-letter"></div>
+                <button type="button" id="games-letters-skip" class="games-back games-skip" data-i18n="games.lettersSkip">Skip this letter</button>
+            </div>
+
+            <div id="games-colors" class="games-screen" tabindex="-1" hidden>
+                <p id="games-colors-prompt" class="games-prompt games-ask" aria-live="polite"></p>
+                <p id="games-colors-status" class="games-status"></p>
+                <div class="games-field games-colors-field" dir="ltr" role="group" data-i18n-attr="aria-label:games.colorsGroup" aria-label="Color choices">
+                    <div class="games-color-side"><button type="button" id="games-color-left" class="games-color"></button></div>
+                    <div class="games-color-side"><button type="button" id="games-color-right" class="games-color"></button></div>
+                </div>
+            </div>
+
+            <div id="games-catch" class="games-screen" tabindex="-1" hidden>
+                <p class="games-prompt" data-i18n="games.catchHelp">Press Space or click when the circle is in the ring.</p>
+                <p id="games-catch-status" class="games-status" aria-live="polite"></p>
+                <div id="games-catch-field" class="games-field games-catch-field" dir="ltr">
+                    <div id="games-catch-ring" class="games-catch-ring"></div>
+                    <div id="games-catch-ball" class="games-catch-ball"></div>
+                </div>
+                <div class="games-pad games-pad-row" dir="ltr">
+                    <button type="button" class="games-pad-btn" data-dir="down" data-i18n-attr="aria-label:games.slower" aria-label="slower">↓</button>
+                    <button type="button" class="games-pad-btn" data-dir="up" data-i18n-attr="aria-label:games.faster" aria-label="faster">↑</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -701,6 +742,9 @@
     <script src="js/display.js"></script>
     <script src="js/keyboard.js"></script>
     <script src="js/games.js"></script>
+    <script src="js/games-letters.js"></script>
+    <script src="js/games-colors.js"></script>
+    <script src="js/games-catch.js"></script>
     <script src="js/app.js"></script>
 </body>
 

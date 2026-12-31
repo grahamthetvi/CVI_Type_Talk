@@ -11,6 +11,7 @@ const CVIImages = {
     prevBtn: null,
     nextBtn: null,
     _cameraStream: null,
+    _cameraWanted: false,
 
     // Cache: word -> array of { url, title }
     cache: new Map(),
@@ -132,8 +133,14 @@ const CVIImages = {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
 
         try {
-            this._cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
-            if (this.cameraEl) {
+            var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+            if (this._cameraStream) {
+                // A camera word opened its own stream while this request was waiting.
+                stream.getTracks().forEach(function (track) { track.stop(); });
+                return;
+            }
+            this._cameraStream = stream;
+            if (this.cameraEl && !this._cameraWanted) {
                 this.cameraEl.hidden = true;
                 this.cameraEl.srcObject = null;
             }
@@ -142,7 +149,19 @@ const CVIImages = {
         }
     },
 
+    /**
+     * Empty the picture. The old error handler goes first: clearing src fires an error
+     * event, which would otherwise put the previous word back on the label.
+     */
+    _clearImageEl() {
+        this.imageEl.onerror = null;
+        this.imageEl.hidden = true;
+        this.imageEl.removeAttribute('src');
+        this.imageEl.classList.remove('processing');
+    },
+
     async _startCamera() {
+        this._cameraWanted = true;
         if (this._cameraStream) {
             if (this.cameraEl) {
                 this.cameraEl.srcObject = this._cameraStream;
@@ -151,18 +170,28 @@ const CVIImages = {
             return;
         }
         try {
-            this._cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+            var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+            // The student may have moved on to another word while the camera was starting.
+            if (!this._cameraWanted || this._cameraStream) {
+                stream.getTracks().forEach(function (track) { track.stop(); });
+                if (!this._cameraWanted) return;
+            } else {
+                this._cameraStream = stream;
+            }
             if (this.cameraEl) {
                 this.cameraEl.srcObject = this._cameraStream;
                 this.cameraEl.hidden = false;
             }
         } catch (err) {
             console.error("Camera error:", err);
+            if (!this._cameraWanted) return;
+            if (this.cameraEl) this.cameraEl.hidden = true;
             this._showTextOnly(this._currentWord);
         }
     },
 
     _stopCamera() {
+        this._cameraWanted = false;
         if (this._cameraStream) {
             this._cameraStream.getTracks().forEach(function (track) { track.stop(); });
             this._cameraStream = null;
@@ -178,8 +207,7 @@ const CVIImages = {
         this._currentPhotos = [];
         this._hideArrows();
 
-        this.imageEl.hidden = true;
-        this.imageEl.src = '';
+        this._clearImageEl();
 
         this.labelEl.textContent = word.toUpperCase();
         this.labelEl.className = 'image-label has-image';
@@ -408,8 +436,7 @@ const CVIImages = {
      * Show loading state while image is being fetched.
      */
     _showLoading(word) {
-        this.imageEl.hidden = true;
-        this.imageEl.src = '';
+        this._clearImageEl();
         this.labelEl.textContent = CVII18n.t('imageArea.labels.loadingPattern', { WORD: word.toUpperCase() });
         this.labelEl.className = 'image-label loading';
         this.attributionEl.textContent = CVII18n.t('imageArea.labels.searching');
@@ -421,8 +448,7 @@ const CVIImages = {
      * Show word as large text when no image is available.
      */
     _showTextOnly(word) {
-        this.imageEl.hidden = true;
-        this.imageEl.src = '';
+        this._clearImageEl();
         this.labelEl.textContent = word.toUpperCase();
         this.labelEl.className = 'image-label';
         this.attributionEl.textContent = '';
@@ -435,8 +461,7 @@ const CVIImages = {
      * Show word as text with a note that it wasn't found in the dictionary.
      */
     _showNonsenseWord(word) {
-        this.imageEl.hidden = true;
-        this.imageEl.src = '';
+        this._clearImageEl();
         this.labelEl.textContent = word.toUpperCase();
         this.labelEl.className = 'image-label';
         this.attributionEl.textContent = CVII18n.t('imageArea.labels.notRealWord');
@@ -449,8 +474,7 @@ const CVIImages = {
      * Show default state (initial).
      */
     _showDefault() {
-        this.imageEl.hidden = true;
-        this.imageEl.src = '';
+        this._clearImageEl();
         this.labelEl.textContent = CVII18n.t('mainShellNavigation.defaultImageLabel');
         this.labelEl.className = 'image-label';
         this.attributionEl.textContent = '';
@@ -556,6 +580,7 @@ const CVIImages = {
      * Hide image panel content entirely.
      */
     hideImage() {
+        this._currentRequest++; // a picture still loading must not appear afterwards
         this._stopCamera();
         this._showDefault();
     }

@@ -10,11 +10,16 @@ const CVIKeyboard = {
     _teacherCommitPending: false,
     _wordKeyTimes: [],
     _rateLimitSuggestionShown: false,
+    _focusByPointer: true, // false once Tab moves focus, until the next click
 
-    // Typing speed tracking
-    sessionStartTime: null,
+    // Typing speed tracking. The clock runs only while the typing area accepts keys,
+    // and speed is measured up to the latest key press, so games, Settings, an enlarged
+    // photo, a hidden tab, or an idle screen do not lower a student's WPM or LPM.
     letterCount: 0,
     wordCount: 0,
+    _activeMs: 0,
+    _runningSince: null,
+    _speedMs: 0,
     speedDisplayMode: null, // null | 'wpm' | 'lpm'
 
     /** Allowed single characters: Unicode letters (Latin, Arabic, etc.) */
@@ -85,18 +90,71 @@ const CVIKeyboard = {
     },
 
     init() {
+        var self = this;
         document.addEventListener('keydown', this._handleKeyDown.bind(this));
+        document.addEventListener('pointerdown', function () {
+            self._focusByPointer = true;
+        }, true);
     },
 
     enable() {
         this.enabled = true;
-        if (!this.sessionStartTime) {
-            this.sessionStartTime = Date.now();
-        }
+        this._startClock();
     },
 
     disable() {
         this.enabled = false;
+        this._stopClock();
+    },
+
+    _startClock() {
+        if (this._runningSince == null) this._runningSince = Date.now();
+    },
+
+    _stopClock() {
+        if (this._runningSince == null) return;
+        this._activeMs += Date.now() - this._runningSince;
+        this._runningSince = null;
+    },
+
+    /** Stop the speed clock while the tab is hidden, and start it again after. */
+    setPageHidden(hidden) {
+        if (hidden) this._stopClock();
+        else if (this.enabled) this._startClock();
+    },
+
+    /** Note an accepted key press: rate limiting and the speed clock both use it. */
+    _countKey(now) {
+        this.keyPressHistory.push(now);
+        this.lastKeyTime = now;
+        this._speedMs = this._activeMs +
+            (this._runningSince == null ? 0 : now - this._runningSince);
+    },
+
+    /** Put the speed counters back to zero for a new typing session. */
+    resetSpeed() {
+        this.letterCount = 0;
+        this.wordCount = 0;
+        this._activeMs = 0;
+        this._speedMs = 0;
+        if (this._runningSince != null) this._runningSince = Date.now();
+    },
+
+    /** Totals stored with a typing session when it ends. */
+    getSessionMetrics() {
+        return {
+            wpm: this.getWPM(),
+            lpm: this.getLPM(),
+            letterCount: this.letterCount
+        };
+    },
+
+    /** Save the open typing session, then begin a new one with fresh counters. */
+    restartSession() {
+        if (typeof CVITypingHistory === 'undefined') return;
+        CVITypingHistory.endSession(this.getSessionMetrics());
+        this.resetSpeed();
+        CVITypingHistory.startSession();
     },
 
     /**
@@ -105,32 +163,28 @@ const CVIKeyboard = {
     recordWord(word) {
         this.wordCount++;
         if (typeof CVITypingHistory !== 'undefined' && word) {
-            CVITypingHistory.recordWord(word, {
-                wpm: this.getWPM(),
-                lpm: this.getLPM(),
-                letterCount: this.letterCount
-            });
+            CVITypingHistory.recordWord(word, this.getSessionMetrics());
         }
     },
 
     /**
-     * Get current WPM based on elapsed session time.
+     * Get current WPM based on active typing time.
      */
     getWPM() {
-        if (!this.sessionStartTime || this.wordCount === 0) return 0;
-        var elapsedMinutes = (Date.now() - this.sessionStartTime) / 60000;
-        if (elapsedMinutes < 0.001) return 0;
-        return Math.round(this.wordCount / elapsedMinutes);
+        return this._perMinute(this.wordCount);
     },
 
     /**
-     * Get current LPM based on elapsed session time.
+     * Get current LPM based on active typing time.
      */
     getLPM() {
-        if (!this.sessionStartTime || this.letterCount === 0) return 0;
-        var elapsedMinutes = (Date.now() - this.sessionStartTime) / 60000;
-        if (elapsedMinutes < 0.001) return 0;
-        return Math.round(this.letterCount / elapsedMinutes);
+        return this._perMinute(this.letterCount);
+    },
+
+    _perMinute(count) {
+        var minutes = this._speedMs / 60000;
+        if (count === 0 || minutes < 0.001) return 0;
+        return Math.round(count / minutes);
     },
 
     /**
@@ -223,13 +277,32 @@ const CVIKeyboard = {
         return false;
     },
 
+    _inToolbar(el) {
+        return !!(el && el.closest && el.closest('.floating-toolbar'));
+    },
+
+    /** Leave the toolbar once typing starts, so Space and Enter finish the word. */
+    _leaveToolbar() {
+        if (this._inToolbar(document.activeElement)) {
+            document.getElementById('text-display').focus();
+        }
+    },
+
     _handleKeyDown(event) {
         if (!this.enabled) return;
 
-        // Let native form controls (language select, settings fields) receive typing
-        if (this._isEditableTarget(event)) return;
-
         var key = event.key;
+
+        if (key === 'Tab') this._focusByPointer = false;
+
+        // Let native form controls (settings fields, the language list) receive their keys.
+        // A plain letter on the language list is the student typing, so it goes on below.
+        if (this._isEditableTarget(event) &&
+            !(event.target.id === 'language-select' && this._isAllowedChar(key))) return;
+
+        // Enter or Space presses a toolbar button that someone reached with Tab.
+        if ((key === 'Enter' || key === ' ') && !this._focusByPointer &&
+            this._inToolbar(event.target)) return;
 
         // Ctrl+Shift+Q: exit fullscreen
         if (event.ctrlKey && event.shiftKey && (key === 'Q' || key === 'q')) {
@@ -269,7 +342,10 @@ const CVIKeyboard = {
         // Ctrl+Shift+Y: Teacher Mode (avoid Ctrl+Shift+T — browsers use that for "reopen closed tab")
         if (event.ctrlKey && event.shiftKey && (key === 'Y' || key === 'y')) {
             event.preventDefault();
+            // The dialog is the teacher's time, not the student's typing time.
+            this._stopClock();
             var word = prompt(CVII18n.t('browserDialogs.teacherModePrompt'));
+            this._startClock();
             if (word !== null) {
                 if (word.trim() === '') {
                     if (CVIDisplay.targetWord && CVIDisplay.currentText.length > 0) {
@@ -359,8 +435,7 @@ const CVIKeyboard = {
                 return;
             }
             event.preventDefault();
-            this.keyPressHistory.push(now);
-            this.lastKeyTime = now;
+            this._countKey(now);
             var removed = CVIDisplay.removeCharacter();
             if (removed) {
                 CVISpeech.speakSystem(CVII18n.t('systemSpeech.backspace'));
@@ -375,8 +450,7 @@ const CVIKeyboard = {
             if (CVIDisplay.targetWord || this._teacherCommitPending) {
                 return;
             }
-            this.keyPressHistory.push(now);
-            this.lastKeyTime = now;
+            this._countKey(now);
             var word = CVIDisplay.commitLine();
             if (word) {
                 CVISpeech.speakWord(word);
@@ -396,8 +470,7 @@ const CVIKeyboard = {
             if (CVIDisplay.targetWord || this._teacherCommitPending) {
                 return;
             }
-            this.keyPressHistory.push(now);
-            this.lastKeyTime = now;
+            this._countKey(now);
             var completedWord = CVIDisplay.handleSpace();
             if (completedWord) {
                 CVISpeech.speakWord(completedWord);
@@ -411,6 +484,7 @@ const CVIKeyboard = {
         // Letters only (no digits)
         if (this._isAllowedChar(key)) {
             event.preventDefault();
+            this._leaveToolbar();
 
             // Ignore further letters while Teacher Mode is finishing a word
             if (this._teacherCommitPending) {
@@ -430,10 +504,10 @@ const CVIKeyboard = {
                 }
             }
 
-            this.keyPressHistory.push(now);
-            this.lastKeyTime = now;
+            this._countKey(now);
             this._trackWordKey(now);
-            this.letterCount++;
+            // A held key repeats on screen, but it is one press in the statistics.
+            if (!event.repeat) this.letterCount++;
             var charToAdd = key;
             if (CVIDisplay.targetWord) {
                 // Force the typed character to match the teacher's capitalization
