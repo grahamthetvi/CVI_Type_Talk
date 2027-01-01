@@ -92,6 +92,14 @@ const CVIKeyboard = {
     init() {
         var self = this;
         document.addEventListener('keydown', this._handleKeyDown.bind(this));
+        var teacherBtn = document.getElementById('teacher-mode-button');
+        if (teacherBtn) {
+            teacherBtn.addEventListener('click', function () {
+                self.askTeacherWord();
+                // Back to the typing area, so the student's next key is not caught by the button
+                document.getElementById('text-display').focus();
+            });
+        }
         document.addEventListener('pointerdown', function () {
             self._focusByPointer = true;
         }, true);
@@ -288,6 +296,28 @@ const CVIKeyboard = {
         }
     },
 
+    /** Ask the teacher for a target word. Ctrl+Shift+Y and the toolbar button both use this. */
+    askTeacherWord() {
+        if (!this.enabled) return;
+        // The dialog is the teacher's time, not the student's typing time.
+        this._stopClock();
+        var word = prompt(CVII18n.t('browserDialogs.teacherModePrompt'));
+        this._startClock();
+        if (word !== null) {
+            if (word.trim() === '') {
+                if (CVIDisplay.targetWord && CVIDisplay.currentText.length > 0) {
+                    CVIDisplay.commitLine();
+                }
+                CVIDisplay.targetWord = '';
+                this._teacherCommitPending = false;
+                CVIDisplay._updateStatus(CVII18n.t('statusBar.exitedTeacherMode'));
+                CVIDisplay._render();
+            } else {
+                CVIDisplay.startTeacherMode(word.trim());
+            }
+        }
+    },
+
     _handleKeyDown(event) {
         if (!this.enabled) return;
 
@@ -342,23 +372,7 @@ const CVIKeyboard = {
         // Ctrl+Shift+Y: Teacher Mode (avoid Ctrl+Shift+T — browsers use that for "reopen closed tab")
         if (event.ctrlKey && event.shiftKey && (key === 'Y' || key === 'y')) {
             event.preventDefault();
-            // The dialog is the teacher's time, not the student's typing time.
-            this._stopClock();
-            var word = prompt(CVII18n.t('browserDialogs.teacherModePrompt'));
-            this._startClock();
-            if (word !== null) {
-                if (word.trim() === '') {
-                    if (CVIDisplay.targetWord && CVIDisplay.currentText.length > 0) {
-                        CVIDisplay.commitLine();
-                    }
-                    CVIDisplay.targetWord = '';
-                    this._teacherCommitPending = false;
-                    CVIDisplay._updateStatus(CVII18n.t('statusBar.exitedTeacherMode'));
-                    CVIDisplay._render();
-                } else {
-                    CVIDisplay.startTeacherMode(word.trim());
-                }
-            }
+            this.askTeacherWord();
             return;
         }
 

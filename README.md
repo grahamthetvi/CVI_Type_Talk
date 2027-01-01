@@ -8,7 +8,7 @@ The interface, spoken prompts, and camera trigger words (for example *me* / *you
 
 ## Using the app
 
-Open the live site (or run locally as below). The first screen explains keyboard shortcuts, Teacher Mode, and that a **physical keyboard** is required. A **Settings** guide in the app describes every customization option. No install or account is needed.
+Open the live site (or run locally as below). The first screen explains keyboard shortcuts, Teacher Mode, and that a **physical keyboard** is required. A **Settings** guide in the app describes every customization option. **Teacher Mode** is a button in the top corner (or **Ctrl+Shift+Y**). No install or account is needed.
 
 ## Skill games
 
